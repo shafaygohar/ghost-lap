@@ -97,8 +97,6 @@ export const WORLD = {
   /** Sharpest road pictures, in picture pixels per screen unit. Higher uses much more memory. */
   maxTileSharpness: 1.5,
 
-  /** Average gap between trees. Lower plants more trees. */
-  treeSpacing: 7,
   /** Free space between the road and the nearest leaves. */
   treeGap: 7,
   /** How far the forest reaches around the track. */
@@ -112,6 +110,36 @@ export const WORLD = {
   standDistance: 21,
   standLength: 42,
   standDepth: 9,
+};
+
+/** How each kind of scenery is spread out. */
+export const PLANTING = {
+  /**
+   * spacing: average gap between things. Lower plants more.
+   * jitter: 0 puts everything in neat rows, 1 mixes the places up.
+   * minRadius and extraRadius: size of the smallest, and how much bigger the largest is.
+   * density: from -2 (nearly empty) to 2 (full everywhere).
+   */
+  autumn: { spacing: 7, jitter: 1, minRadius: 2.4, extraRadius: 2.6, density: 0 },
+  canyon: { spacing: 9, jitter: 1, minRadius: 1.3, extraRadius: 3.2, density: -0.35 },
+  docks: { spacing: 12.5, jitter: 0.12, minRadius: 5.4, extraRadius: 0.5, density: 0.45 },
+  pines: { spacing: 6.4, jitter: 1, minRadius: 2.2, extraRadius: 2.4, density: 0.5 },
+};
+
+export const NIGHT = {
+  /** Average distance between lamps along the road. Lower makes the track brighter. */
+  lampSpacing: 36,
+  /** How far lamps stand from the edge of the road. */
+  lampGap: 6.5,
+  /** How far lamps reach. */
+  lampRadius: 19,
+  /** How strongly lamps colour the ground, from 0 to 1. */
+  lampColour: 0.34,
+  /** Length and width of the headlight beam. */
+  beamLength: 38,
+  beamWidth: 26,
+  /** The darkness is painted this many times smaller, because it is soft anyway. Higher is faster. */
+  shrink: 4,
 };
 
 export const SMOKE = {
@@ -161,4 +189,6 @@ export const SCREEN = {
   noticeTime: 2.5,
   /** Size of the longest side of the minimap, in pixels. */
   minimapSize: 170,
+  /** How far the car moves to the right while the menu is open, in metres. */
+  menuShift: 13,
 };

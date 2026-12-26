@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ghost Lap</title>
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/menu/menu.css" />
     <style>
       body {
         margin: 0;
         overflow: hidden;
-        background: #7a823d;
+        background: #12303a;
       }
       canvas {
         display: block;
@@ -20,6 +21,23 @@
   </head>
   <body>
     <canvas id="game"></canvas>
+    <main id="menu">
+      <h1>Ghost Lap</h1>
+      <div class="tracks"></div>
+      <button type="button" class="drive">Drive</button>
+      <dl class="keys">
+        <dt>Arrows or WASD</dt>
+        <dd>Drive</dd>
+        <dt>Space</dt>
+        <dd>Handbrake, to drift</dd>
+        <dt>R</dt>
+        <dd>Restart the lap</dd>
+        <dt>L</dt>
+        <dd>Lights on or off</dd>
+        <dt>Esc</dt>
+        <dd>Back to this menu</dd>
+      </dl>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

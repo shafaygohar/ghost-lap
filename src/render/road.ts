@@ -4,16 +4,16 @@ import type { Point } from "../simulation/types";
 import type { ViewArea } from "./grid";
 import { makeSpeckles } from "./paint";
 import { PALETTE } from "./palette";
-
+import type { Theme } from "./themes";
 
 /** One short piece of the road. Path2D is a saved drawing, so we build it only once. */
 export interface RoadPiece {
   middle: Point;
   road: Path2D;
-  /** The tight parts, which have sand beside them. */
+  /** The tight parts, which have a run-off area beside them, such as sand. */
   corner: Path2D;
   /** Kerb blocks along both edges, only in tight corners. */
-  redKerbs: Path2D;
+  colourKerbs: Path2D;
   whiteKerbs: Path2D;
 }
 
@@ -29,7 +29,7 @@ export function buildRoadPieces(track: Track): RoadPiece[] {
       middle: line[start + nearby],
       road: new Path2D(),
       corner: new Path2D(),
-      redKerbs: new Path2D(),
+      colourKerbs: new Path2D(),
       whiteKerbs: new Path2D(),
     };
 
@@ -44,9 +44,9 @@ export function buildRoadPieces(track: Track): RoadPiece[] {
         piece.corner.moveTo(line[i].x, line[i].y);
         piece.corner.lineTo(next.x, next.y);
         // The colour changes every kerbBlock metres.
-        const isRed = Math.floor(travelled / ROAD.kerbBlock) % 2 === 0;
+        const isColour = Math.floor(travelled / ROAD.kerbBlock) % 2 === 0;
         const nextButOne = line[(i + 2) % line.length];
-        addKerbs(isRed ? piece.redKerbs : piece.whiteKerbs, line[i], next, nextButOne, track.roadWidth);
+        addKerbs(isColour ? piece.colourKerbs : piece.whiteKerbs, line[i], next, nextButOne, track.roadWidth);
       }
       travelled += Math.hypot(next.x - line[i].x, next.y - line[i].y);
     }
@@ -109,6 +109,7 @@ export function drawRoad(
   track: Track,
   pieces: RoadPiece[],
   view: ViewArea,
+  theme: Theme,
   grains: CanvasPattern,
 ): void {
   const margin = ROAD.pieceReach;
@@ -125,19 +126,19 @@ export function drawRoad(
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   for (const [extraWidth, colour] of [
-    [WORLD.sandWidth * 2 + 0.9, PALETTE.sandEdge],
-    [WORLD.sandWidth * 2, PALETTE.sand],
+    [WORLD.sandWidth * 2 + 0.9, theme.runOffEdge],
+    [WORLD.sandWidth * 2, theme.runOff],
   ] as const) {
     visible.forEach((piece) => drawLine(ctx, piece.corner, width + extraWidth, colour));
   }
 
   ctx.lineCap = "butt";
   const layers: [number, string | CanvasPattern][] = [
-    [width + 1.2, PALETTE.sandEdge],
+    [width + 1.2, theme.runOffEdge],
     [width, PALETTE.cream],
-    [width - 2 * ROAD.edgeWidth, PALETTE.asphalt],
+    [width - 2 * ROAD.edgeWidth, theme.asphalt],
     // The middle is darker, because most tyres drive there.
-    [width * 0.55, PALETTE.asphaltWorn],
+    [width * 0.55, theme.asphaltWorn],
     [width - 2 * ROAD.edgeWidth, grains],
   ];
   for (const [layerWidth, colour] of layers) {
@@ -145,8 +146,8 @@ export function drawRoad(
   }
 
   for (const piece of visible) {
-    ctx.fillStyle = PALETTE.kerbRed;
-    ctx.fill(piece.redKerbs);
+    ctx.fillStyle = theme.kerb;
+    ctx.fill(piece.colourKerbs);
     ctx.fillStyle = PALETTE.cream;
     ctx.fill(piece.whiteKerbs);
   }

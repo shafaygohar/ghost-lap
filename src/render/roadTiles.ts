@@ -3,6 +3,7 @@ import type { Track } from "../simulation/track";
 import type { ViewArea } from "./grid";
 import { makeCanvas } from "./paint";
 import { buildRoadPieces, drawRoad, makeAsphalt } from "./road";
+import type { Theme } from "./themes";
 
 /** One square picture of the road. x and y are its top left corner, in metres. */
 interface Tile {
@@ -20,7 +21,7 @@ export class RoadTiles {
   /** Width of one picture in metres. Slightly more than a tile, so neighbours overlap. */
   private readonly pictureSize: number;
 
-  constructor(track: Track, pixelsPerMetre: number) {
+  constructor(track: Track, theme: Theme, pixelsPerMetre: number) {
     const size = WORLD.tileSize;
     const pixels = Math.ceil(size * pixelsPerMetre) + 2;
     this.pictureSize = pixels / pixelsPerMetre;
@@ -31,8 +32,15 @@ export class RoadTiles {
       const ctx = makeCanvas(pixels, pixels);
       ctx.scale(pixelsPerMetre, pixelsPerMetre);
       ctx.translate(-x, -y);
-      drawRoad(ctx, track, pieces, { left: x, top: y, right: x + size, bottom: y + size }, asphalt);
+      drawRoad(ctx, track, pieces, { left: x, top: y, right: x + size, bottom: y + size }, theme, asphalt);
       this.tiles.push({ x, y, picture: ctx.canvas });
+    }
+  }
+
+  /** Gives the memory back at once. Call it before leaving a track. */
+  release(): void {
+    for (const { picture } of this.tiles) {
+      picture.width = 0;
     }
   }
 

@@ -1,13 +1,7 @@
-// Every main colour of the game, so the whole look can be changed in one place.
-// The idea: a late afternoon in autumn, with low sun and blue-green shadows.
+// Colours that are the same on every track: the car, the signs and the display.
+// Colours of the world are in themes.ts.
 
 export const PALETTE = {
-  grass: "#7a823d",
-  grassStripe: "#707937",
-  asphalt: "#474752",
-  asphaltWorn: "#3f3f49",
-  sand: "#cda968",
-  sandEdge: "#a98c4c",
   cream: "#f7ead0",
   kerbRed: "#c23b2a",
   dark: "#12303a",

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { WORLD } from "../src/config";
-import { distanceToRoad, placeTrees } from "../src/render/scenery";
+import { PLANTING, WORLD } from "../src/config";
+import { distanceToRoad, placeProps } from "../src/render/scenery";
 import { buildTrack } from "../src/simulation/track";
 import { FIRST_TRACK } from "../src/simulation/tracks/firstTrack";
 
 const track = buildTrack(FIRST_TRACK);
 
-describe("placeTrees", () => {
-  const trees = placeTrees(track);
+describe("placeProps", () => {
+  const trees = placeProps(track, PLANTING.autumn, 4);
 
   it("never lets leaves hang over the road", () => {
     expect(trees.length).toBeGreaterThan(100);
@@ -18,6 +18,6 @@ describe("placeTrees", () => {
   });
 
   it("puts the trees in the same places every time", () => {
-    expect(placeTrees(track)).toEqual(trees);
+    expect(placeProps(track, PLANTING.autumn, 4)).toEqual(trees);
   });
 });

@@ -1,43 +1,46 @@
-import { FixedStepper } from "./game/fixedStepper";
-import { LapBoard } from "./game/lapBoard";
-import { loadBestLap, saveBestLap } from "./game/storage";
+import { COURSES } from "./courses";
 import { Keyboard } from "./input/keyboard";
-import { Camera } from "./render/camera";
+import { Menu } from "./menu/menu";
 import { FpsCounter } from "./render/fps";
-import { interpolate } from "./render/interpolate";
 import { Renderer } from "./render/renderer";
-import { SkidMarks } from "./render/skidMarks";
-import { Smoke } from "./render/smoke";
-import { lapTime } from "./simulation/lap";
-import { startRace, stepRace } from "./simulation/race";
-import { steerDirection } from "./simulation/steering";
-import { buildTrack } from "./simulation/track";
-import { FIRST_TRACK } from "./simulation/tracks/firstTrack";
+import { Session } from "./session";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
-if (canvas === null) {
-  throw new Error("Canvas #game is missing from index.html");
+const menuElement = document.querySelector<HTMLElement>("#menu");
+if (canvas === null || menuElement === null) {
+  throw new Error("#game or #menu is missing from index.html");
 }
 
-const track = buildTrack(FIRST_TRACK);
-const renderer = new Renderer(canvas, track);
-const camera = new Camera();
 const keyboard = new Keyboard();
-const stepper = new FixedStepper();
 const fpsCounter = new FpsCounter();
-const skidMarks = new SkidMarks();
-const smoke = new Smoke();
-const board = new LapBoard(loadBestLap(track.id, track.checkpoints.length));
+const menu = new Menu(menuElement, COURSES, selectTrack, drive);
 
-// We keep the last two car states, so we can draw the car between them.
-let race = startRace(track);
-let previousCar = race.car;
+let session = new Session(COURSES[0]);
+let renderer = new Renderer(canvas, session.track, COURSES[0].theme);
 let lastFrameTime = performance.now();
 let debugVisible = false;
-// Off at the start, because the track is in daylight. Meant for night tracks.
-let lightsOn = false;
 
 window.addEventListener("resize", () => renderer.resize());
+
+/** Shows another track behind the menu. */
+function selectTrack(index: number): void {
+  const course = COURSES[index];
+  renderer.release();
+  session = new Session(course);
+  renderer = new Renderer(canvas!, session.track, course.theme);
+}
+
+/** Closes the menu and hands the keys to the car. */
+function drive(): void {
+  menu.close();
+  keyboard.setActive(true);
+}
+
+function openMenu(): void {
+  session.restart();
+  keyboard.setActive(false);
+  menu.open();
+}
 
 /** Runs once per screen frame. The browser passes the time in milliseconds. */
 function frame(now: number): void {
@@ -45,60 +48,25 @@ function frame(now: number): void {
   const frameTime = Math.max(0, now - lastFrameTime) / 1000;
   lastFrameTime = now;
 
-  if (keyboard.takeReset()) {
-    race = startRace(track);
-    previousCar = race.car;
-    camera.reset();
-    board.clearNotice();
-    skidMarks.endSlide();
+  if (keyboard.takeMenu()) {
+    openMenu();
   }
-
+  if (keyboard.takeReset()) {
+    session.restart();
+  }
   if (keyboard.takeDebugToggle()) {
     debugVisible = !debugVisible;
   }
-
   if (keyboard.takeLightsToggle()) {
-    lightsOn = !lightsOn;
+    session.lightsOn = !session.lightsOn;
   }
 
   const input = keyboard.readInput();
-  const steps = stepper.addFrame(frameTime);
-  for (let i = 0; i < steps; i++) {
-    previousCar = race.car;
-    const result = stepRace(race, input, track);
-    race = result.race;
-    skidMarks.addStep(previousCar, race.car);
-    smoke.addStep(race.car);
-
-    if (result.event !== null) {
-      const isNewBest = board.handle(result.event);
-      if (isNewBest && board.best !== null) {
-        saveBestLap(track.id, board.best);
-      }
-    }
-  }
-
-  board.update(frameTime);
-  smoke.update(frameTime);
-  const visibleCar = interpolate(previousCar, race.car, stepper.progress);
-  const centre = camera.follow(visibleCar, frameTime);
+  session.update(input, frameTime);
   const fps = fpsCounter.addFrame(frameTime);
-  renderer.draw({
-    car: visibleCar,
-    look: {
-      steer: steerDirection(input.left, input.right),
-      braking: input.brake || input.handbrake,
-      lightsOn,
-    },
-    centre,
-    nextCheckpoint: race.lap.splits.length,
-    skidMarks,
-    smoke,
-    board,
-    currentTime: race.lap.running ? lapTime(race.lap, 1) : 0,
-    fps: debugVisible ? fps : null,
-  });
+  renderer.draw(session.makeScene(input, frameTime, debugVisible ? fps : null, menu.isOpen));
   requestAnimationFrame(frame);
 }
 
+openMenu();
 requestAnimationFrame(frame);

@@ -2,6 +2,7 @@ import { CAR, WORLD } from "../config";
 import { clamp } from "../simulation/math";
 import type { CarState } from "../simulation/types";
 import { sidewaysSpeed } from "./hud";
+import { drawBeam, paintBeam } from "./light";
 import { makeCanvas } from "./paint";
 import { PALETTE } from "./palette";
 
@@ -56,7 +57,7 @@ export class CarPicture {
   private readonly body = paint(paintBody);
   private readonly cabin = paint(paintCabin);
   private readonly wing = paint(paintWing);
-  private readonly beams = paintBeams();
+  private readonly beam = paintBeam("#ffe9b0");
 
   draw(ctx: CanvasRenderingContext2D, car: CarState, look: CarLook): void {
     const { sunX, sunY } = WORLD;
@@ -71,7 +72,8 @@ export class CarPicture {
     if (look.lightsOn) {
       ctx.save();
       ctx.rotate(car.heading);
-      ctx.drawImage(this.beams, 1.9, -4, 15, 8);
+      ctx.globalAlpha = 0.4;
+      drawBeam(ctx, this.beam);
       ctx.restore();
     }
 
@@ -277,28 +279,6 @@ function paintWing(ctx: CanvasRenderingContext2D): void {
   for (const y of [-1.2, 1.08]) {
     fillShape(ctx, -2.48, y, 0.66, 0.12, 0.04);
   }
-}
-
-/** Soft light in front of the car. */
-function paintBeams(): HTMLCanvasElement {
-  const ctx = makeCanvas(300, 160);
-  const light = ctx.createRadialGradient(0, 80, 0, 0, 80, 290);
-  light.addColorStop(0, "rgba(255, 238, 170, 0.09)");
-  light.addColorStop(0.4, "rgba(255, 238, 170, 0.05)");
-  light.addColorStop(1, "rgba(255, 238, 170, 0)");
-  ctx.fillStyle = light;
-  // Many thin layers of different widths give the beams soft edges.
-  for (const y of [62, 98]) {
-    for (let width = 10; width <= 60; width += 10) {
-      ctx.beginPath();
-      ctx.moveTo(0, y - 4);
-      ctx.lineTo(300, y - width);
-      ctx.lineTo(300, y + width);
-      ctx.lineTo(0, y + 4);
-      ctx.fill();
-    }
-  }
-  return ctx.canvas;
 }
 
 /** The wheels stick out of the arches. The front ones turn with the steering. */

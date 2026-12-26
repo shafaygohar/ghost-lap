@@ -4,46 +4,44 @@ import type { Point } from "../simulation/types";
 import type { ViewArea } from "./grid";
 import { makeCanvas, makeRandom } from "./paint";
 import { PALETTE } from "./palette";
+import type { PropPictures } from "./props";
+import type { Planting, Theme } from "./themes";
 
-/** Three shades per tree: dark leaves, normal leaves and sunlit leaves. */
-const TREE_COLOURS = [
-  ["#7d3a1e", "#b4532a", "#dd8145"],
-  ["#96681c", "#d09a30", "#f0c65c"],
-  ["#3b4a22", "#586b30", "#86963f"],
-  ["#4a4f22", "#717332", "#a59a45"],
-];
 const CROWD_COLOURS = ["#f7ead0", "#ff6b35", "#ffd23f", "#4f9aa3", "#c23b2a", "#1d4a57"];
 
-export interface Tree extends Point {
+/** A tree, rock or container. */
+export interface Prop extends Point {
   radius: number;
   /** Which picture to use. */
   kind: number;
 }
 
-/** Chooses places for trees: in groups, and always clear of the road. */
-export function placeTrees(track: Track): Tree[] {
+/** Chooses places for things like trees: in groups, and always clear of the road. */
+export function placeProps(track: Track, planting: Planting, kinds: number): Prop[] {
   const random = makeRandom(WORLD.treeSeed);
   const xs = track.centreLine.map((point) => point.x);
   const ys = track.centreLine.map((point) => point.y);
-  const trees: Tree[] = [];
+  const { spacing, jitter, minRadius, extraRadius, density } = planting;
+  const props: Prop[] = [];
 
-  for (let x = Math.min(...xs) - WORLD.treeBorder; x < Math.max(...xs) + WORLD.treeBorder; x += WORLD.treeSpacing) {
-    for (let y = Math.min(...ys) - WORLD.treeBorder; y < Math.max(...ys) + WORLD.treeBorder; y += WORLD.treeSpacing) {
-      const tree = {
-        x: x + random() * WORLD.treeSpacing,
-        y: y + random() * WORLD.treeSpacing,
-        radius: 2.4 + random() * 2.6,
-        kind: Math.floor(random() * TREE_COLOURS.length),
+  for (let x = Math.min(...xs) - WORLD.treeBorder; x < Math.max(...xs) + WORLD.treeBorder; x += spacing) {
+    for (let y = Math.min(...ys) - WORLD.treeBorder; y < Math.max(...ys) + WORLD.treeBorder; y += spacing) {
+      const prop = {
+        x: x + random() * spacing * jitter,
+        y: y + random() * spacing * jitter,
+        radius: minRadius + random() * extraRadius,
+        kind: Math.floor(random() * kinds),
       };
       // Two slow waves make some areas a forest and leave others open.
-      const forest = Math.sin(tree.x / 23) + Math.sin(tree.y / 31 + tree.x / 60);
-      const room = track.roadWidth / 2 + WORLD.treeGap + tree.radius;
-      if (forest + random() * 2 > 1 && distanceToRoad(track, tree) > room && !isNear(tree, standPlace(track), 24)) {
-        trees.push(tree);
+      const forest = Math.sin(prop.x / 23) + Math.sin(prop.y / 31 + prop.x / 60);
+      const room = track.roadWidth / 2 + WORLD.treeGap + prop.radius;
+      const wanted = forest + density + random() * 2 > 1;
+      if (wanted && distanceToRoad(track, prop) > room && !isNear(prop, standPlace(track), 24)) {
+        props.push(prop);
       }
     }
   }
-  return trees;
+  return props;
 }
 
 export function distanceToRoad(track: Track, place: Point): number {
@@ -60,18 +58,16 @@ function standPlace(track: Track): Point {
   return { x: x + forwardY * WORLD.standDistance, y: y - forwardX * WORLD.standDistance };
 }
 
-/** Trees and the grandstand. Their pictures are painted once. */
+/** Everything around the track. The pictures are painted once. */
 export class Scenery {
-  private readonly trees: Tree[];
-  private readonly treePictures: HTMLCanvasElement[];
-  private readonly treeShadow: HTMLCanvasElement;
+  private readonly props: Prop[];
+  private readonly pictures: PropPictures;
   private readonly stand: Point & { angle: number };
   private readonly standPicture: HTMLCanvasElement;
 
-  constructor(track: Track) {
-    this.trees = placeTrees(track);
-    this.treePictures = TREE_COLOURS.map((colours, index) => paintTree(colours, index + 1));
-    this.treeShadow = paintTree([PALETTE.dark, PALETTE.dark, PALETTE.dark], 1);
+  constructor(track: Track, theme: Theme) {
+    this.pictures = theme.paintProps();
+    this.props = placeProps(track, theme.planting, this.pictures.pictures.length);
     const { forwardX, forwardY } = track.finishLine;
     this.stand = { ...standPlace(track), angle: Math.atan2(forwardY, forwardX) };
     this.standPicture = paintStand();
@@ -81,11 +77,11 @@ export class Scenery {
   drawBelowCar(ctx: CanvasRenderingContext2D, view: ViewArea): void {
     ctx.save();
     ctx.globalAlpha = 0.42;
-    for (const tree of this.trees) {
+    for (const { x, y, radius, kind } of this.props) {
       // A taller tree throws a longer shadow.
-      const x = tree.x + tree.radius * WORLD.sunX;
-      const y = tree.y + tree.radius * WORLD.sunY;
-      drawPicture(ctx, this.treeShadow, x, y, tree.radius, view);
+      const shadowX = x + radius * WORLD.sunX;
+      const shadowY = y + radius * WORLD.sunY;
+      drawPicture(ctx, this.pictures.shadows[kind], shadowX, shadowY, radius, view);
     }
     ctx.restore();
     this.drawStand(ctx);
@@ -93,10 +89,10 @@ export class Scenery {
 
   /** Treetops. They move a little faster than the ground, which makes them look tall. */
   drawAboveCar(ctx: CanvasRenderingContext2D, view: ViewArea, centre: Point): void {
-    for (const tree of this.trees) {
-      const x = tree.x + (tree.x - centre.x) * WORLD.treeDepth;
-      const y = tree.y + (tree.y - centre.y) * WORLD.treeDepth;
-      drawPicture(ctx, this.treePictures[tree.kind], x, y, tree.radius, view);
+    for (const { x, y, radius, kind } of this.props) {
+      const topX = x + (x - centre.x) * WORLD.treeDepth;
+      const topY = y + (y - centre.y) * WORLD.treeDepth;
+      drawPicture(ctx, this.pictures.pictures[kind], topX, topY, radius, view);
     }
   }
 
@@ -130,43 +126,6 @@ function drawPicture(
   if (x + radius > view.left && x - radius < view.right && y + radius > view.top && y - radius < view.bottom) {
     ctx.drawImage(picture, x - radius, y - radius, radius * 2, radius * 2);
   }
-}
-
-/** Paints a treetop from many round bunches of leaves, brighter towards the sun. */
-function paintTree(colours: string[], seed: number): HTMLCanvasElement {
-  const size = 220;
-  const ctx = makeCanvas(size, size);
-  const random = makeRandom(seed * 977);
-  const middle = size / 2;
-
-  // Each layer is smaller, brighter and closer to the sun (top left).
-  const layers = [
-    { reach: 0.68, leaf: 0.3, shift: 0, bunches: 14 },
-    { reach: 0.55, leaf: 0.21, shift: 0.09, bunches: 20 },
-    { reach: 0.4, leaf: 0.12, shift: 0.24, bunches: 18 },
-  ];
-  layers.forEach(({ reach, leaf, shift, bunches }, layer) => {
-    ctx.fillStyle = colours[layer];
-    for (let i = 0; i < bunches; i++) {
-      const angle = (i / bunches) * Math.PI * 2 + random() * 0.5;
-      const distance = middle * reach * (0.45 + random() * 0.55);
-      ctx.beginPath();
-      ctx.arc(
-        middle * (1 - shift) + Math.cos(angle) * distance,
-        middle * (1 - shift) + Math.sin(angle) * distance,
-        middle * leaf * (0.75 + random() * 0.25),
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-    }
-    if (layer === 0) {
-      ctx.beginPath();
-      ctx.arc(middle, middle, middle * 0.65, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  });
-  return ctx.canvas;
 }
 
 /** Paints rows of spectators. The bottom edge of the picture faces the track. */

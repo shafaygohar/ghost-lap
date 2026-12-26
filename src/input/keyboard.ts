@@ -14,6 +14,7 @@ const GAME_KEYS = [
   "KeyR",
   "F1",
   "KeyL",
+  "Escape",
 ];
 
 /** Remembers which keys are held down right now. */
@@ -21,12 +22,13 @@ export class Keyboard {
   // A Set holds each value at most once, like std::set in C++.
   private readonly heldKeys = new Set<string>();
   // Keys that were pressed since the game last asked about them.
+  private active = true;
   private readonly newPresses = new Set<string>();
 
   constructor() {
     window.addEventListener("keydown", (event) => {
-      // Leave browser shortcuts such as Ctrl+R alone.
-      if (event.ctrlKey || event.altKey || event.metaKey) {
+      // Leave the menu and browser shortcuts such as Ctrl+R alone.
+      if (!this.active || event.ctrlKey || event.altKey || event.metaKey) {
         return;
       }
       if (GAME_KEYS.includes(event.code)) {
@@ -47,6 +49,13 @@ export class Keyboard {
     // tells us it was released. Forget all keys so that none get stuck.
     window.addEventListener("blur", () => this.heldKeys.clear());
     document.addEventListener("visibilitychange", () => this.heldKeys.clear());
+  }
+
+  /** Off while the menu is open, so that the menu can use the arrow keys itself. */
+  setActive(active: boolean): void {
+    this.active = active;
+    this.heldKeys.clear();
+    this.newPresses.clear();
   }
 
   /** Translates the held keys into what the player wants the car to do. */
@@ -73,6 +82,11 @@ export class Keyboard {
   /** True once for each press of L. */
   takeLightsToggle(): boolean {
     return this.takePress("KeyL");
+  }
+
+  /** True once for each press of Escape. */
+  takeMenu(): boolean {
+    return this.takePress("Escape");
   }
 
   /** Forgets a press. Set.delete returns true if the key was in the set. */

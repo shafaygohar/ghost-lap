@@ -157,3 +157,18 @@ A late afternoon in autumn: warm grass, rust and gold trees, and long blue-green
 - **Car.** An original wide-body drift coupe. Its parts are painted once and stacked like paper, so the cabin and wing can lean in a slide. The bright edge always faces the sun. L switches the headlights and the brake glow on and off; they start off and are meant for night tracks.
 - **Smoke and skid marks.** Both appear when the car slides sideways faster than `SKID.minSidewaysSpeed`.
 - None of this touches the simulation, so lap times stay comparable.
+
+## Tracks and menu
+
+| Track | Time of day | Character |
+|---|---|---|
+| Maple Ring | Day | The first track. Its data has not changed. |
+| Copper Canyon | Day | Fast, with long sweeping corners |
+| Neon Docks | Night | Tight, with square corners |
+| Moonlit Pines | Night | Twisty, and the first corner goes left |
+
+- **A course** (`src/courses.ts`) joins track data, a name and a theme. To add a track: write one data file, choose or write a theme, and add one line to the list. Also add it to `tests/tracks.test.ts`, which checks the start, the gates and that a lap can be finished.
+- **A theme** (`src/render/themes.ts`) holds only looks. It never changes how the car drives.
+- **Night.** A dark sheet covers the screen. Lamps, headlights and the next checkpoint rub soft holes into it, then lamps add their colour. The sheet is painted at a quarter of the size, because it is blurry anyway.
+- **Session** (`src/session.ts`) holds everything that belongs to one track: race, best lap, camera, smoke and skid marks. Choosing a track makes a new session.
+- **Menu** (`src/menu/`) is normal HTML over the canvas, so buttons and keyboard focus work by themselves. Every track saves its own best lap.
