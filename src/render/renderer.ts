@@ -1,5 +1,6 @@
 import { VIEW } from "../config";
 import type { CarInput, CarState } from "../simulation/types";
+import type { Point } from "./camera";
 import { drawCar } from "./car";
 import { drawGrid } from "./grid";
 import { drawInputText } from "./hud";
@@ -28,14 +29,15 @@ export class Renderer {
     this.canvas.height = Math.round(window.innerHeight * pixelRatio);
   }
 
-  draw(car: CarState, input: CarInput): void {
+  /** Draws one frame. The centre is the point shown in the middle of the screen. */
+  draw(car: CarState, centre: Point, input: CarInput): void {
     const { ctx, canvas } = this;
 
     ctx.fillStyle = ASPHALT_COLOUR;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // From here until restore, we draw in metres instead of pixels,
-    // with the car in the middle of the screen.
+    // with the camera's centre in the middle of the screen.
     const scale = VIEW.pixelsPerMetre * window.devicePixelRatio;
     const halfWidth = canvas.width / 2 / scale;
     const halfHeight = canvas.height / 2 / scale;
@@ -43,12 +45,12 @@ export class Renderer {
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.scale(scale, scale);
-    ctx.translate(-car.x, -car.y);
+    ctx.translate(-centre.x, -centre.y);
     drawGrid(ctx, {
-      left: car.x - halfWidth,
-      top: car.y - halfHeight,
-      right: car.x + halfWidth,
-      bottom: car.y + halfHeight,
+      left: centre.x - halfWidth,
+      top: centre.y - halfHeight,
+      right: centre.x + halfWidth,
+      bottom: centre.y + halfHeight,
     });
     drawCar(ctx, car);
     ctx.restore();

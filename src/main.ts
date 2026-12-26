@@ -1,5 +1,6 @@
 import { FixedStepper } from "./game/fixedStepper";
 import { Keyboard } from "./input/keyboard";
+import { Camera } from "./render/camera";
 import { interpolate } from "./render/interpolate";
 import { Renderer } from "./render/renderer";
 import { step } from "./simulation/step";
@@ -11,6 +12,7 @@ if (canvas === null) {
 }
 
 const renderer = new Renderer(canvas);
+const camera = new Camera();
 const keyboard = new Keyboard();
 const stepper = new FixedStepper();
 
@@ -30,6 +32,7 @@ function frame(now: number): void {
   if (keyboard.takeReset()) {
     previousState = START_STATE;
     currentState = START_STATE;
+    camera.reset();
   }
 
   const input = keyboard.readInput();
@@ -40,7 +43,8 @@ function frame(now: number): void {
   }
 
   const visibleState = interpolate(previousState, currentState, stepper.progress);
-  renderer.draw(visibleState, input);
+  const centre = camera.follow(visibleState, frameTime);
+  renderer.draw(visibleState, centre, input);
   requestAnimationFrame(frame);
 }
 

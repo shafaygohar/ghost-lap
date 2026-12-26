@@ -55,4 +55,8 @@ export const VIEW = {
   gridSpacing: 10,
   /** Thickness of grid lines. */
   gridLineWidth: 0.1,
+  /** How many seconds ahead of the car the camera looks. Higher shows more road. */
+  lookAheadTime: 0.3,
+  /** How quickly the camera glides to its new place. Higher is snappier. */
+  cameraSpeed: 4,
 };
