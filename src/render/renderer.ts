@@ -1,7 +1,8 @@
 import { VIEW } from "../config";
-import type { CarState } from "../simulation/types";
+import type { CarInput, CarState } from "../simulation/types";
 import { drawCar } from "./car";
 import { drawGrid } from "./grid";
+import { drawInputText } from "./hud";
 
 const ASPHALT_COLOUR = "#23262b";
 
@@ -27,7 +28,7 @@ export class Renderer {
     this.canvas.height = Math.round(window.innerHeight * pixelRatio);
   }
 
-  draw(car: CarState): void {
+  draw(car: CarState, input: CarInput): void {
     const { ctx, canvas } = this;
 
     ctx.fillStyle = ASPHALT_COLOUR;
@@ -49,6 +50,12 @@ export class Renderer {
       bottom: halfHeight,
     });
     drawCar(ctx, car);
+    ctx.restore();
+
+    // Text is placed in ordinary screen pixels, not metres.
+    ctx.save();
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    drawInputText(ctx, input);
     ctx.restore();
   }
 }

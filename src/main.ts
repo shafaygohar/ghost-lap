@@ -1,3 +1,4 @@
+import { Keyboard } from "./input/keyboard";
 import { Renderer } from "./render/renderer";
 import { START_STATE } from "./simulation/types";
 
@@ -7,10 +8,14 @@ if (canvas === null) {
 }
 
 const renderer = new Renderer(canvas);
-renderer.draw(START_STATE);
+const keyboard = new Keyboard();
 
-// Changing a canvas's size wipes it, so draw again afterwards.
-window.addEventListener("resize", () => {
-  renderer.resize();
-  renderer.draw(START_STATE);
-});
+window.addEventListener("resize", () => renderer.resize());
+
+/** Draws one frame, then asks the browser to call it again for the next one. */
+function frame(): void {
+  renderer.draw(START_STATE, keyboard.readInput());
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);

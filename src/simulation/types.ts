@@ -9,4 +9,13 @@ export interface CarState {
   readonly heading: number;
 }
 
+/** What the player is asking the car to do. true means the key is held down. */
+export interface CarInput {
+  readonly accelerate: boolean;
+  readonly brake: boolean;
+  readonly left: boolean;
+  readonly right: boolean;
+  readonly handbrake: boolean;
+}
+
 export const START_STATE: CarState = { x: 0, y: 0, heading: CAR.startHeading };
