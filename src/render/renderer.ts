@@ -3,6 +3,7 @@ import type { LapBoard } from "../game/lapBoard";
 import type { Track } from "../simulation/track";
 import type { CarState, Point } from "../simulation/types";
 import { drawCar } from "./car";
+import { drawCheckpoints } from "./checkpoints";
 import { drawGrid } from "./grid";
 import { drawDebugPanel, drawLapTimes, drawSpeed } from "./hud";
 import { buildMinimapRoad, drawMinimap } from "./minimap";
@@ -16,6 +17,8 @@ export interface Scene {
   car: CarState;
   /** The point shown in the middle of the screen. */
   centre: Point;
+  /** Which checkpoint must be passed next, counted from 0. */
+  nextCheckpoint: number;
   skidMarks: SkidMarks;
   board: LapBoard;
   /** Time of the lap being driven, in milliseconds. */
@@ -78,6 +81,7 @@ export class Renderer {
     };
     drawGrid(ctx, view);
     drawRoad(ctx, track, this.roadPieces, view);
+    drawCheckpoints(ctx, track.checkpoints, scene.nextCheckpoint);
     scene.skidMarks.draw(ctx, view);
     drawCar(ctx, car);
     ctx.restore();
@@ -87,7 +91,7 @@ export class Renderer {
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
     drawSpeed(ctx, car, window.innerWidth, window.innerHeight);
     drawLapTimes(ctx, scene.board, scene.currentTime, window.innerWidth);
-    drawMinimap(ctx, track, this.minimapRoad, car, window.innerWidth);
+    drawMinimap(ctx, track, this.minimapRoad, car, scene.nextCheckpoint, window.innerWidth);
     if (scene.fps !== null) {
       drawDebugPanel(ctx, car, scene.fps);
     }

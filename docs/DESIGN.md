@@ -127,7 +127,7 @@ Reused: `clamp`, `moveToward`, the sin/cos table, `lerp`/`interpolate`, `sideway
 
 **Line crossing.** Each line has a forward direction. The car crossed it if it was behind before the step and in front after it, within the line's width. Backwards crossings are ignored. Lines reach slightly past the road, so running a little wide is fine but a real shortcut misses them.
 
-**Checkpoints.** About 8, placed so that each possible shortcut skips one. Only the next one in order can be passed.
+**Checkpoints.** 9 lines across the road, each with a post at both ends. Only the next one in order can be passed, and it is shown in yellow on the track and the minimap. A missed one stays yellow.
 
 **Lap time.** The car moves in a straight line within a step, so if it goes from 0.2 m behind the line to 0.6 m past it, it crossed a quarter of the way through the step. We count whole steps plus these fractions and store whole milliseconds.
 

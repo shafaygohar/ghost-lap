@@ -75,6 +75,7 @@ function frame(now: number): void {
   renderer.draw({
     car: visibleCar,
     centre,
+    nextCheckpoint: race.lap.splits.length,
     skidMarks,
     board,
     currentTime: race.lap.running ? lapTime(race.lap, 1) : 0,

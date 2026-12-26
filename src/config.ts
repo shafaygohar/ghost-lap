@@ -95,6 +95,13 @@ export const ROAD = {
   pieceReach: 45,
 };
 
+export const CHECKPOINT = {
+  /** Thickness of the line across the road. Changes only how it looks. */
+  lineWidth: 0.5,
+  /** Size of the posts at both ends. Changes only how they look. */
+  postRadius: 0.8,
+};
+
 export const SKID = {
   /** Sideways speed that leaves marks, in m/s. Lower leaves more marks. */
   minSidewaysSpeed: 7,

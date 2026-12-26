@@ -1,6 +1,7 @@
 import { SCREEN } from "../config";
 import type { Track } from "../simulation/track";
 import type { Point } from "../simulation/types";
+import { NEXT_COLOUR } from "./checkpoints";
 
 const ROAD_COLOUR = "rgba(255, 255, 255, 0.75)";
 const FINISH_COLOUR = "#15171a";
@@ -23,6 +24,7 @@ export function drawMinimap(
   track: Track,
   road: Path2D,
   car: Point,
+  nextCheckpoint: number,
   screenWidth: number,
 ): void {
   const xs = track.centreLine.map((point) => point.x);
@@ -52,9 +54,17 @@ export function drawMinimap(
   ctx.lineTo(x - forwardY * reach, y + forwardX * reach);
   ctx.stroke();
 
-  ctx.fillStyle = CAR_COLOUR;
-  ctx.beginPath();
-  ctx.arc(car.x, car.y, 5 / scale, 0, Math.PI * 2);
-  ctx.fill();
+  // After the last checkpoint only the finish line is left, so there is no dot.
+  if (nextCheckpoint < track.checkpoints.length) {
+    drawDot(ctx, track.checkpoints[nextCheckpoint], 4 / scale, NEXT_COLOUR);
+  }
+  drawDot(ctx, car, 5 / scale, CAR_COLOUR);
   ctx.restore();
+}
+
+function drawDot(ctx: CanvasRenderingContext2D, place: Point, radius: number, colour: string): void {
+  ctx.fillStyle = colour;
+  ctx.beginPath();
+  ctx.arc(place.x, place.y, radius, 0, Math.PI * 2);
+  ctx.fill();
 }
