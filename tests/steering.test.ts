@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { steerDirection } from "../src/simulation/steering";
+import { DRIVING } from "../src/config";
+import { steerDirection, steeringStrength } from "../src/simulation/steering";
+
+describe("steeringStrength", () => {
+  it("is 0 when the car is parked", () => {
+    expect(steeringStrength(0)).toBeCloseTo(0);
+  });
+
+  it("is half when the speed is half of fullSteeringSpeed", () => {
+    expect(steeringStrength(DRIVING.fullSteeringSpeed / 2)).toBeCloseTo(0.5);
+  });
+
+  it("is full at fullSteeringSpeed", () => {
+    expect(steeringStrength(DRIVING.fullSteeringSpeed)).toBeCloseTo(1);
+  });
+
+  it("is weaker at top speed", () => {
+    const expected = 1 - DRIVING.steeringLostAtTopSpeed;
+    expect(steeringStrength(DRIVING.topSpeed)).toBeCloseTo(expected);
+  });
+});
 
 describe("steerDirection", () => {
   it("is 0 when no key is held", () => {

@@ -28,6 +28,36 @@ function forwardSpeed(state: CarState): number {
   return -state.vy;
 }
 
+describe("steering", () => {
+  const LEFT: CarInput = { ...NO_KEYS, left: true };
+  const RIGHT: CarInput = { ...NO_KEYS, right: true };
+
+  it("does nothing when the car is stationary", () => {
+    const after = drive(START_STATE, RIGHT, 2);
+    expect(after).toEqual(START_STATE);
+  });
+
+  it("turns towards the key that is held", () => {
+    const moving = drive(START_STATE, ACCELERATE, 1);
+    expect(drive(moving, RIGHT, 0.5).x).toBeGreaterThan(1);
+    expect(drive(moving, LEFT, 0.5).x).toBeLessThan(-1);
+  });
+
+  it("turns the nose the other way when reversing", () => {
+    const reversing = drive(START_STATE, BRAKE, 1);
+    const after = drive(reversing, { ...BRAKE, right: true }, 0.5);
+    expect(after.heading).toBeLessThan(START_STATE.heading);
+  });
+
+  it("keeps sideways speed small thanks to normal grip", () => {
+    const fast = drive(START_STATE, ACCELERATE, 5);
+    const cornering = drive(fast, { ...ACCELERATE, right: true }, 1);
+    const sideways =
+      -Math.sin(cornering.heading) * cornering.vx + Math.cos(cornering.heading) * cornering.vy;
+    expect(Math.abs(sideways)).toBeLessThan(DRIVING.topSpeed * 0.2);
+  });
+});
+
 describe("driving in a straight line", () => {
   it("speeds up and moves forward when accelerating", () => {
     const after = drive(START_STATE, ACCELERATE, 1);

@@ -21,6 +21,16 @@ export const DRIVING = {
   topReverseSpeed: 12,
   /** Speed gained per second while reversing. */
   reverseAcceleration: 10,
+
+  /** Fastest turning, in radians per second. Higher makes corners tighter. */
+  turnRate: 2.8,
+  /** Speed at which steering reaches full strength, in m/s. Lower turns better when slow. */
+  fullSteeringSpeed: 8,
+  /** Part of the steering lost at top speed. 0 loses nothing, 1 loses everything. */
+  steeringLostAtTopSpeed: 0.45,
+
+  /** Part of the sideways speed the tyres remove each step. Lower slides more. */
+  grip: 0.15,
 };
 
 export const CAR = {
