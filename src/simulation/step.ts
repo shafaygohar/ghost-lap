@@ -1,5 +1,5 @@
 import { DRIVING, STEP_TIME } from "../config";
-import { clamp } from "./math";
+import { clamp, moveToward } from "./math";
 import { steerDirection, steeringStrength } from "./steering";
 import { cos, sin } from "./trig";
 import type { CarInput, CarState } from "./types";
@@ -24,7 +24,8 @@ export function step(state: CarState, input: CarInput): CarState {
 
   // 4. The pedals change the forward part. Grip shrinks the sideways part.
   const forward = nextForwardSpeed(oldForward, input);
-  const sideways = oldSideways * (1 - DRIVING.grip);
+  const grip = nextGrip(state.grip, input.handbrake);
+  const sideways = oldSideways * (1 - grip);
 
   // 5. Join the two parts again, then move the car.
   const vx = forwardX * forward + rightX * sideways;
@@ -36,7 +37,16 @@ export function step(state: CarState, input: CarInput): CarState {
     vx,
     vy,
     heading,
+    grip,
   };
+}
+
+/** The handbrake drops grip at once. After release, grip returns bit by bit. */
+function nextGrip(grip: number, handbrake: boolean): number {
+  if (handbrake) {
+    return DRIVING.handbrakeGrip;
+  }
+  return moveToward(grip, DRIVING.grip, DRIVING.gripRecovery * STEP_TIME);
 }
 
 /** Dot product: how much of arrow a points along arrow b (b has length 1). */
@@ -67,17 +77,13 @@ function nextForwardSpeed(speed: number, input: CarInput): number {
     const strength = speed < 0 ? DRIVING.brakeStrength : DRIVING.acceleration;
     newSpeed += strength * STEP_TIME;
   } else {
-    newSpeed = coast(speed);
+    // With no pedal pressed, the car rolls to a stop.
+    newSpeed = moveToward(speed, 0, DRIVING.coastSlowdown * STEP_TIME);
+  }
+
+  if (input.handbrake) {
+    newSpeed = moveToward(newSpeed, 0, DRIVING.handbrakeDrag * STEP_TIME);
   }
 
   return clamp(newSpeed, -DRIVING.topReverseSpeed, DRIVING.topSpeed);
-}
-
-/** With no pedal pressed, the car slows down until it stops exactly at 0. */
-function coast(speed: number): number {
-  const change = DRIVING.coastSlowdown * STEP_TIME;
-  if (speed > 0) {
-    return Math.max(0, speed - change);
-  }
-  return Math.min(0, speed + change);
 }

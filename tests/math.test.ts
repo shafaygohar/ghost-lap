@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clamp } from "../src/simulation/math";
+import { clamp, moveToward } from "../src/simulation/math";
 import { cos, sin } from "../src/simulation/trig";
 
 describe("clamp", () => {
@@ -13,6 +13,21 @@ describe("clamp", () => {
 
   it("lowers a value that is too big", () => {
     expect(clamp(55, 0, 40)).toBe(40);
+  });
+});
+
+describe("moveToward", () => {
+  it("moves up towards a bigger target", () => {
+    expect(moveToward(4, 10, 3)).toBe(7);
+  });
+
+  it("moves down towards a smaller target", () => {
+    expect(moveToward(16, 10, 3)).toBe(13);
+  });
+
+  it("never goes past the target", () => {
+    expect(moveToward(9, 10, 3)).toBe(10);
+    expect(moveToward(11, 10, 3)).toBe(10);
   });
 });
 

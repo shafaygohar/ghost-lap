@@ -18,5 +18,6 @@ export function interpolate(from: CarState, to: CarState, amount: number): CarSt
     vx: lerp(from.vx, to.vx, amount),
     vy: lerp(from.vy, to.vy, amount),
     heading: lerp(from.heading, to.heading, amount),
+    grip: lerp(from.grip, to.grip, amount),
   };
 }

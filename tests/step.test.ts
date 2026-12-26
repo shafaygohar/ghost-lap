@@ -28,6 +28,13 @@ function forwardSpeed(state: CarState): number {
   return -state.vy;
 }
 
+/** How fast the car slides across the road, to either side. */
+function sidewaysSpeed(state: CarState): number {
+  const rightX = -Math.sin(state.heading);
+  const rightY = Math.cos(state.heading);
+  return Math.abs(state.vx * rightX + state.vy * rightY);
+}
+
 describe("steering", () => {
   const LEFT: CarInput = { ...NO_KEYS, left: true };
   const RIGHT: CarInput = { ...NO_KEYS, right: true };
@@ -52,9 +59,41 @@ describe("steering", () => {
   it("keeps sideways speed small thanks to normal grip", () => {
     const fast = drive(START_STATE, ACCELERATE, 5);
     const cornering = drive(fast, { ...ACCELERATE, right: true }, 1);
-    const sideways =
-      -Math.sin(cornering.heading) * cornering.vx + Math.cos(cornering.heading) * cornering.vy;
-    expect(Math.abs(sideways)).toBeLessThan(DRIVING.topSpeed * 0.2);
+    expect(sidewaysSpeed(cornering)).toBeLessThan(DRIVING.topSpeed * 0.2);
+  });
+});
+
+describe("handbrake", () => {
+  it("makes the car slide much more in a corner", () => {
+    const fast = drive(START_STATE, ACCELERATE, 5);
+    const corner: CarInput = { ...ACCELERATE, right: true };
+    const normal = drive(fast, corner, 0.5);
+    const drifting = drive(fast, { ...corner, handbrake: true }, 0.5);
+    expect(sidewaysSpeed(drifting)).toBeGreaterThan(sidewaysSpeed(normal) * 2);
+  });
+
+  it("slows the car more than just rolling", () => {
+    const fast = drive(START_STATE, ACCELERATE, 5);
+    const rolling = drive(fast, NO_KEYS, 1);
+    const braked = drive(fast, { ...NO_KEYS, handbrake: true }, 1);
+    expect(forwardSpeed(braked)).toBeLessThan(forwardSpeed(rolling) - 1);
+  });
+});
+
+describe("repeatability", () => {
+  /** Drives a fixed list of keys that uses every part of the simulation. */
+  function driveSameRoute(): CarState {
+    let state = START_STATE;
+    state = drive(state, ACCELERATE, 3);
+    state = drive(state, { ...ACCELERATE, right: true, handbrake: true }, 0.7);
+    state = drive(state, { ...ACCELERATE, left: true }, 1.3);
+    state = drive(state, NO_KEYS, 0.4);
+    state = drive(state, { ...BRAKE, left: true }, 2.5);
+    return state;
+  }
+
+  it("gives exactly the same final state for the same keys", () => {
+    expect(driveSameRoute()).toEqual(driveSameRoute());
   });
 });
 

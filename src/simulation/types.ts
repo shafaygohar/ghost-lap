@@ -1,4 +1,4 @@
-import { CAR } from "../config";
+import { CAR, DRIVING } from "../config";
 
 /** Everything that describes the car at one moment. */
 export interface CarState {
@@ -10,6 +10,8 @@ export interface CarState {
   readonly vy: number;
   /** Direction the car points, in radians. 0 is right, and it grows clockwise. */
   readonly heading: number;
+  /** How much of the sideways speed the tyres remove each step, right now. */
+  readonly grip: number;
 }
 
 /** What the player is asking the car to do. true means the key is held down. */
@@ -27,4 +29,5 @@ export const START_STATE: CarState = {
   vx: 0,
   vy: 0,
   heading: CAR.startHeading,
+  grip: DRIVING.grip,
 };
