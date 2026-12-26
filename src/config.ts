@@ -59,10 +59,16 @@ export const TRACK = {
 export const LAP_RULES_VERSION = 2;
 
 export const CAR = {
-  /** Nose to tail. Changes only how the car looks. */
-  length: 4.2,
-  /** Side to side. Changes only how the car looks. */
-  width: 2,
+  /** How far the rear wheels are behind the middle, and to each side. Smoke and skid marks start there. */
+  rearWheelBack: 1.42,
+  rearWheelSide: 1.02,
+  /** How far the front wheels turn when steering, in radians. Changes only how the car looks. */
+  wheelTurn: 0.45,
+  /** How far the cabin leans in a slide, per m/s of sideways speed, and at most. Only looks. */
+  leanPerSpeed: 0.012,
+  maxLean: 0.16,
+  /** How far the cabin moves forwards when braking. Only looks. */
+  brakeDive: 0.04,
   /** Direction the car faces at the start. 0 is right, -PI / 2 is up. */
   startHeading: -Math.PI / 2,
 };
@@ -70,16 +76,53 @@ export const CAR = {
 export const VIEW = {
   /** Zoom. Higher makes the car bigger and shows less of the world. */
   pixelsPerMetre: 14,
-  /** Gap between grid lines. Smaller makes speed look faster. */
-  gridSpacing: 10,
-  /** Thickness of grid lines. */
-  gridLineWidth: 0.1,
   /** How many seconds ahead of the car the camera looks. Higher shows more road. */
   lookAheadTime: 0.3,
   /** How quickly the camera glides to its new place. Higher is snappier. */
   cameraSpeed: 4,
   /** Seconds between updates of the FPS number. Higher is steadier but slower to react. */
   fpsUpdateTime: 0.5,
+};
+
+export const WORLD = {
+  /** Width of the mown stripes in the grass. Smaller makes speed look faster. */
+  stripeWidth: 9,
+  /** How far shadows fall, per metre of height. Higher means a lower sun. */
+  sunX: 0.75,
+  sunY: 0.6,
+  /** How far the sand in corners reaches past the road. */
+  sandWidth: 5,
+  /** Size of one square picture of the road. Smaller uses less memory but needs more copies. */
+  tileSize: 32,
+  /** Sharpest road pictures, in picture pixels per screen unit. Higher uses much more memory. */
+  maxTileSharpness: 1.5,
+
+  /** Average gap between trees. Lower plants more trees. */
+  treeSpacing: 7,
+  /** Free space between the road and the nearest leaves. */
+  treeGap: 7,
+  /** How far the forest reaches around the track. */
+  treeBorder: 60,
+  /** How much treetops move faster than the ground. Higher makes them look taller. */
+  treeDepth: 0.07,
+  /** Change this number to plant the trees in other places. */
+  treeSeed: 71,
+
+  /** The grandstand beside the start line. */
+  standDistance: 21,
+  standLength: 42,
+  standDepth: 9,
+};
+
+export const SMOKE = {
+  /** Chance per step that a sliding wheel makes a puff. Higher makes thicker smoke. */
+  amount: 0.55,
+  /** Seconds until a puff is gone. */
+  lifeTime: 0.9,
+  /** How big puffs grow, in metres. */
+  size: 2.4,
+  /** How solid new puffs look, from 0 to 1. */
+  strength: 0.32,
 };
 
 export const ROAD = {
@@ -91,7 +134,7 @@ export const ROAD = {
   kerbBlock: 2,
   /** Corners tighter than this radius get kerbs. Higher adds more kerbs. */
   kerbRadius: 38,
-  /** How far a piece of road may reach from its middle. Too low makes road vanish at the screen edge. */
+  /** How far a piece of road may reach from its middle. Too low leaves gaps in the road pictures. */
   pieceReach: 45,
 };
 

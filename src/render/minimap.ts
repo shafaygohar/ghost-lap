@@ -1,12 +1,12 @@
 import { SCREEN } from "../config";
 import type { Track } from "../simulation/track";
 import type { Point } from "../simulation/types";
-import { NEXT_COLOUR } from "./checkpoints";
+import { drawDisc } from "./checkpoints";
+import { fillPanel } from "./hud";
+import { PALETTE } from "./palette";
 
-const ROAD_COLOUR = "rgba(255, 255, 255, 0.75)";
-const FINISH_COLOUR = "#15171a";
-const CAR_COLOUR = "#ff6b35";
-const MARGIN = 24;
+const MARGIN = 28;
+const PADDING = 18;
 
 /** The whole road as one simple shape. The minimap is tiny, so every 4th point is enough. */
 export function buildMinimapRoad(track: Track): Path2D {
@@ -32,7 +32,12 @@ export function drawMinimap(
   const left = Math.min(...xs);
   const right = Math.max(...xs);
   const top = Math.min(...ys);
-  const scale = SCREEN.minimapSize / Math.max(right - left, Math.max(...ys) - top);
+  const bottom = Math.max(...ys);
+  const scale = SCREEN.minimapSize / Math.max(right - left, bottom - top);
+
+  const width = (right - left) * scale + PADDING * 2;
+  const height = (bottom - top) * scale + PADDING * 2;
+  fillPanel(ctx, screenWidth - MARGIN + PADDING - width, MARGIN - PADDING, width, height);
 
   ctx.save();
   // After this we can draw in metres, and it appears small in the corner.
@@ -40,14 +45,15 @@ export function drawMinimap(
   ctx.scale(scale, scale);
   ctx.translate(-left, -top);
 
-  ctx.strokeStyle = ROAD_COLOUR;
-  ctx.lineWidth = 5 / scale;
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = PALETTE.cream;
+  ctx.lineWidth = 4 / scale;
   ctx.stroke(road);
 
   // A short line across the road. (-forwardY, forwardX) points to the right side of the road.
   const { x, y, forwardX, forwardY } = track.finishLine;
   const reach = 5 / scale;
-  ctx.strokeStyle = FINISH_COLOUR;
+  ctx.strokeStyle = PALETTE.kerbRed;
   ctx.lineWidth = 3 / scale;
   ctx.beginPath();
   ctx.moveTo(x + forwardY * reach, y - forwardX * reach);
@@ -56,15 +62,11 @@ export function drawMinimap(
 
   // After the last checkpoint only the finish line is left, so there is no dot.
   if (nextCheckpoint < track.checkpoints.length) {
-    drawDot(ctx, track.checkpoints[nextCheckpoint], 4 / scale, NEXT_COLOUR);
+    const { x, y } = track.checkpoints[nextCheckpoint];
+    drawDisc(ctx, x, y, 7 / scale, PALETTE.dark);
+    drawDisc(ctx, x, y, 5 / scale, PALETTE.nextCheckpoint);
   }
-  drawDot(ctx, car, 5 / scale, CAR_COLOUR);
+  drawDisc(ctx, car.x, car.y, 8 / scale, PALETTE.dark);
+  drawDisc(ctx, car.x, car.y, 6 / scale, PALETTE.car);
   ctx.restore();
-}
-
-function drawDot(ctx: CanvasRenderingContext2D, place: Point, radius: number, colour: string): void {
-  ctx.fillStyle = colour;
-  ctx.beginPath();
-  ctx.arc(place.x, place.y, radius, 0, Math.PI * 2);
-  ctx.fill();
 }

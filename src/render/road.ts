@@ -1,24 +1,23 @@
-import { ROAD, TRACK } from "../config";
+import { ROAD, TRACK, WORLD } from "../config";
 import type { Gate, Track } from "../simulation/track";
 import type { Point } from "../simulation/types";
 import type { ViewArea } from "./grid";
+import { makeSpeckles } from "./paint";
+import { PALETTE } from "./palette";
 
-const ASPHALT_COLOUR = "#2b2e34";
-const EDGE_COLOUR = "#e8e8e8";
-const KERB_COLOUR = "#d7263d";
-const FINISH_LIGHT = "#f2f2f2";
-const FINISH_DARK = "#15171a";
 
 /** One short piece of the road. Path2D is a saved drawing, so we build it only once. */
 export interface RoadPiece {
   middle: Point;
   road: Path2D;
+  /** The tight parts, which have sand beside them. */
+  corner: Path2D;
   /** Kerb blocks along both edges, only in tight corners. */
   redKerbs: Path2D;
   whiteKerbs: Path2D;
 }
 
-/** Cuts the road into pieces, so that each frame draws only the ones on screen. */
+/** Cuts the road into pieces, so that each road picture needs only the ones near it. */
 export function buildRoadPieces(track: Track): RoadPiece[] {
   const line = track.centreLine;
   const nearby = TRACK.smoothness / 2;
@@ -29,6 +28,7 @@ export function buildRoadPieces(track: Track): RoadPiece[] {
     const piece: RoadPiece = {
       middle: line[start + nearby],
       road: new Path2D(),
+      corner: new Path2D(),
       redKerbs: new Path2D(),
       whiteKerbs: new Path2D(),
     };
@@ -41,6 +41,8 @@ export function buildRoadPieces(track: Track): RoadPiece[] {
       const before = line[(i + line.length - nearby) % line.length];
       const after = line[(i + nearby) % line.length];
       if (cornerRadius(before, line[i], after) < ROAD.kerbRadius) {
+        piece.corner.moveTo(line[i].x, line[i].y);
+        piece.corner.lineTo(next.x, next.y);
         // The colour changes every kerbBlock metres.
         const isRed = Math.floor(travelled / ROAD.kerbBlock) % 2 === 0;
         const nextButOne = line[(i + 2) % line.length];
@@ -96,12 +98,18 @@ function cornerRadius(a: Point, b: Point, c: Point): number {
   return (ab * bc * ca) / (2 * doubleArea);
 }
 
-/** Draws a wide white line with a narrower dark one on top, then kerbs and finish line. */
+/** Fine grains on the asphalt. */
+export function makeAsphalt(ctx: CanvasRenderingContext2D): CanvasPattern {
+  return makeSpeckles(ctx, ["rgba(255, 240, 215, 0.10)", "rgba(10, 14, 24, 0.16)"], 9000, 1.5);
+}
+
+/** Draws the road as many lines on top of each other, from the widest to the narrowest. */
 export function drawRoad(
   ctx: CanvasRenderingContext2D,
   track: Track,
   pieces: RoadPiece[],
   view: ViewArea,
+  grains: CanvasPattern,
 ): void {
   const margin = ROAD.pieceReach;
   const visible = pieces.filter(
@@ -113,27 +121,62 @@ export function drawRoad(
   );
 
   // Finish one layer on every piece before starting the next layer.
+  const width = track.roadWidth;
   ctx.lineJoin = "round";
-  for (const piece of visible) {
-    drawLine(ctx, piece.road, track.roadWidth, EDGE_COLOUR);
+  ctx.lineCap = "round";
+  for (const [extraWidth, colour] of [
+    [WORLD.sandWidth * 2 + 0.9, PALETTE.sandEdge],
+    [WORLD.sandWidth * 2, PALETTE.sand],
+  ] as const) {
+    visible.forEach((piece) => drawLine(ctx, piece.corner, width + extraWidth, colour));
   }
-  for (const piece of visible) {
-    drawLine(ctx, piece.road, track.roadWidth - 2 * ROAD.edgeWidth, ASPHALT_COLOUR);
+
+  ctx.lineCap = "butt";
+  const layers: [number, string | CanvasPattern][] = [
+    [width + 1.2, PALETTE.sandEdge],
+    [width, PALETTE.cream],
+    [width - 2 * ROAD.edgeWidth, PALETTE.asphalt],
+    // The middle is darker, because most tyres drive there.
+    [width * 0.55, PALETTE.asphaltWorn],
+    [width - 2 * ROAD.edgeWidth, grains],
+  ];
+  for (const [layerWidth, colour] of layers) {
+    visible.forEach((piece) => drawLine(ctx, piece.road, layerWidth, colour));
   }
+
   for (const piece of visible) {
-    ctx.fillStyle = KERB_COLOUR;
+    ctx.fillStyle = PALETTE.kerbRed;
     ctx.fill(piece.redKerbs);
-    ctx.fillStyle = EDGE_COLOUR;
+    ctx.fillStyle = PALETTE.cream;
     ctx.fill(piece.whiteKerbs);
   }
 
+  drawStartBox(ctx, track);
   drawFinishLine(ctx, track.finishLine, track.roadWidth);
 }
 
-function drawLine(ctx: CanvasRenderingContext2D, path: Path2D, width: number, colour: string): void {
+function drawLine(ctx: CanvasRenderingContext2D, path: Path2D, width: number, colour: string | CanvasPattern): void {
   ctx.strokeStyle = colour;
   ctx.lineWidth = width;
   ctx.stroke(path);
+}
+
+/** Draws the painted box where the car waits before the start. */
+function drawStartBox(ctx: CanvasRenderingContext2D, track: Track): void {
+  const { x, y, heading } = track.startCar;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(heading);
+  ctx.strokeStyle = PALETTE.cream;
+  ctx.lineWidth = 0.22;
+  ctx.lineCap = "butt";
+  ctx.beginPath();
+  ctx.moveTo(-1, -1.7);
+  ctx.lineTo(2.8, -1.7);
+  ctx.lineTo(2.8, 1.7);
+  ctx.lineTo(-1, 1.7);
+  ctx.stroke();
+  ctx.restore();
 }
 
 /** Draws two rows of black and white squares across the road. */
@@ -143,7 +186,7 @@ function drawFinishLine(ctx: CanvasRenderingContext2D, gate: Gate, roadWidth: nu
   ctx.transform(gate.forwardX, gate.forwardY, -gate.forwardY, gate.forwardX, gate.x, gate.y);
   for (let row = 0; row < 2; row++) {
     for (let square = 0; square < roadWidth; square++) {
-      ctx.fillStyle = (row + square) % 2 === 0 ? FINISH_LIGHT : FINISH_DARK;
+      ctx.fillStyle = (row + square) % 2 === 0 ? PALETTE.cream : PALETTE.dark;
       ctx.fillRect(row - 1, square - roadWidth / 2, 1, 1);
     }
   }

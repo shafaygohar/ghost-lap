@@ -135,9 +135,9 @@ Reused: `clamp`, `moveToward`, the sin/cos table, `lerp`/`interpolate`, `sideway
 
 **Saving.** One entry per track, holding the time, the checkpoint times and a version number. Changing the driving or the track means raising the version, so unfair old times are ignored. Loading and saving are wrapped in `try`/`catch`, and loaded data is checked before use. If anything is wrong, the game runs with no saved best.
 
-**Skid marks.** Recorded per simulation step, so they look the same at any refresh rate. A fixed-size list overwrites the oldest marks. Only road pieces and marks on screen are drawn, which halved the drawing time. They are visual only.
+**Skid marks.** Recorded per simulation step, so they look the same at any refresh rate. A fixed-size list overwrites the oldest marks. They are visual only.
 
-**Screen layout.** Lap times and the +/- time at the top centre, minimap top right, speed bottom right, F1 panel top left. The faint grid stays on the grass, so movement is still visible there. I may zoom out a little if corners arrive too quickly at top speed.
+**Screen layout.** Lap times and the +/- time at the top centre, minimap top right, speed bottom right, F1 panel bottom left. Mown stripes and speckles in the grass make movement visible.
 
 ## Milestone 2: Verification
 - `npm run check`, `npm test` and `npm run build` pass, including every Milestone 1 test.
@@ -148,3 +148,12 @@ Reused: `clamp`, `moveToward`, the sin/cos table, `lerp`/`interpolate`, `sideway
 
 ## Milestone 2: Not in this milestone
 Going online (moved to later), ghosts, accounts, leaderboard, server, sound, touch controls, more tracks.
+
+## Look
+A late afternoon in autumn: warm grass, rust and gold trees, and long blue-green shadows that all fall the same way. All main colours are in `src/render/palette.ts`.
+
+- **Road pictures.** The road, sand and kerbs are painted once into square pictures when the game loads. Each frame only copies the visible ones. This cut drawing from 3-4 ms to about 0.8 ms per frame, and costs roughly 90-130 MB of memory.
+- **Trees.** Planted by a random number function with a fixed seed, so they are always in the same places. Treetops move slightly faster than the ground, which makes them look tall. They are only decoration: the car passes underneath.
+- **Car.** An original wide-body drift coupe. Its parts are painted once and stacked like paper, so the cabin and wing can lean in a slide. The bright edge always faces the sun. L switches the headlights and the brake glow on and off; they start off and are meant for night tracks.
+- **Smoke and skid marks.** Both appear when the car slides sideways faster than `SKID.minSidewaysSpeed`.
+- None of this touches the simulation, so lap times stay comparable.

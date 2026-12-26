@@ -13,14 +13,15 @@ const GAME_KEYS = [
   "Space",
   "KeyR",
   "F1",
+  "KeyL",
 ];
 
 /** Remembers which keys are held down right now. */
 export class Keyboard {
   // A Set holds each value at most once, like std::set in C++.
   private readonly heldKeys = new Set<string>();
-  private resetPressed = false;
-  private debugPressed = false;
+  // Keys that were pressed since the game last asked about them.
+  private readonly newPresses = new Set<string>();
 
   constructor() {
     window.addEventListener("keydown", (event) => {
@@ -33,11 +34,8 @@ export class Keyboard {
         this.heldKeys.add(event.code);
       }
       // A held key sends keydown again and again. Only the first one counts.
-      if (event.code === "KeyR" && !event.repeat) {
-        this.resetPressed = true;
-      }
-      if (event.code === "F1" && !event.repeat) {
-        this.debugPressed = true;
+      if (!event.repeat) {
+        this.newPresses.add(event.code);
       }
     });
 
@@ -64,16 +62,22 @@ export class Keyboard {
 
   /** True once for each press of R. Asking again gives false until R is pressed again. */
   takeReset(): boolean {
-    const pressed = this.resetPressed;
-    this.resetPressed = false;
-    return pressed;
+    return this.takePress("KeyR");
   }
 
-  /** True once for each press of F1, in the same way as takeReset. */
+  /** True once for each press of F1. */
   takeDebugToggle(): boolean {
-    const pressed = this.debugPressed;
-    this.debugPressed = false;
-    return pressed;
+    return this.takePress("F1");
+  }
+
+  /** True once for each press of L. */
+  takeLightsToggle(): boolean {
+    return this.takePress("KeyL");
+  }
+
+  /** Forgets a press. Set.delete returns true if the key was in the set. */
+  private takePress(code: string): boolean {
+    return this.newPresses.delete(code);
   }
 
   /** True if at least one of these keys is held. */

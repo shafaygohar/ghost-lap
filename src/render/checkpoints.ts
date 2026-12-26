@@ -1,8 +1,8 @@
-import { CHECKPOINT } from "../config";
+import { CHECKPOINT, WORLD } from "../config";
 import type { Gate } from "../simulation/track";
+import { PALETTE } from "./palette";
 
-export const NEXT_COLOUR = "#ffd23f";
-const OTHER_COLOUR = "rgba(255, 255, 255, 0.25)";
+const OTHER_COLOUR = "rgba(247, 234, 208, 0.22)";
 
 /**
  * Draws every checkpoint as a line with a post at each end.
@@ -11,25 +11,46 @@ const OTHER_COLOUR = "rgba(255, 255, 255, 0.25)";
  */
 export function drawCheckpoints(ctx: CanvasRenderingContext2D, gates: Gate[], next: number): void {
   gates.forEach((gate, index) => {
-    const colour = index === next ? NEXT_COLOUR : OTHER_COLOUR;
-
-    ctx.save();
-    // From here x points along the road and y points across it.
-    ctx.transform(gate.forwardX, gate.forwardY, -gate.forwardY, gate.forwardX, gate.x, gate.y);
+    const isNext = index === next;
+    const colour = isNext ? PALETTE.nextCheckpoint : OTHER_COLOUR;
+    // The two ends of the line. (-forwardY, forwardX) points to the right side of the road.
+    const ends = [-gate.halfWidth, gate.halfWidth].map((reach) => ({
+      x: gate.x - gate.forwardY * reach,
+      y: gate.y + gate.forwardX * reach,
+    }));
 
     ctx.strokeStyle = colour;
-    ctx.lineWidth = CHECKPOINT.lineWidth;
     ctx.beginPath();
-    ctx.moveTo(0, -gate.halfWidth);
-    ctx.lineTo(0, gate.halfWidth);
+    ctx.moveTo(ends[0].x, ends[0].y);
+    ctx.lineTo(ends[1].x, ends[1].y);
+    if (isNext) {
+      // A wide, faint line under the thin one looks like a glow.
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = CHECKPOINT.lineWidth * 4;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.lineWidth = CHECKPOINT.lineWidth;
     ctx.stroke();
 
-    ctx.fillStyle = colour;
-    for (const end of [-gate.halfWidth, gate.halfWidth]) {
-      ctx.beginPath();
-      ctx.arc(0, end, CHECKPOINT.postRadius, 0, Math.PI * 2);
-      ctx.fill();
+    const radius = CHECKPOINT.postRadius;
+    for (const { x, y } of ends) {
+      drawDisc(ctx, x + WORLD.sunX, y + WORLD.sunY, radius, PALETTE.shadow);
+      drawDisc(ctx, x, y, radius, PALETTE.dark);
+      drawDisc(ctx, x, y, radius * 0.72, isNext ? PALETTE.nextCheckpoint : PALETTE.cream);
     }
-    ctx.restore();
   });
+}
+
+export function drawDisc(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  colour: string,
+): void {
+  ctx.fillStyle = colour;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
 }

@@ -4,7 +4,7 @@ import type { CarState, Point } from "../simulation/types";
 import type { ViewArea } from "./grid";
 import { sidewaysSpeed } from "./hud";
 
-const MARK_COLOUR = "rgba(10, 10, 12, 0.45)";
+const MARK_COLOUR = "rgba(16, 18, 26, 0.5)";
 
 /** One short line left by one tyre. */
 interface Mark {
@@ -67,9 +67,9 @@ export class SkidMarks {
 }
 
 /** Position of a rear wheel. Side -1 is left and 1 is right. */
-function rearWheel(car: CarState, side: number): Point {
-  const back = CAR.length * 0.3;
-  const out = (CAR.width / 2) * side;
+export function rearWheel(car: CarState, side: number): Point {
+  const back = CAR.rearWheelBack;
+  const out = CAR.rearWheelSide * side;
   return {
     x: car.x - cos(car.heading) * back - sin(car.heading) * out,
     y: car.y - sin(car.heading) * back + cos(car.heading) * out,
