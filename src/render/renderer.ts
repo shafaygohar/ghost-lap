@@ -35,7 +35,7 @@ export class Renderer {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // From here until restore, we draw in metres instead of pixels,
-    // with the world point (0, 0) in the middle of the screen.
+    // with the car in the middle of the screen.
     const scale = VIEW.pixelsPerMetre * window.devicePixelRatio;
     const halfWidth = canvas.width / 2 / scale;
     const halfHeight = canvas.height / 2 / scale;
@@ -43,11 +43,12 @@ export class Renderer {
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.scale(scale, scale);
+    ctx.translate(-car.x, -car.y);
     drawGrid(ctx, {
-      left: -halfWidth,
-      top: -halfHeight,
-      right: halfWidth,
-      bottom: halfHeight,
+      left: car.x - halfWidth,
+      top: car.y - halfHeight,
+      right: car.x + halfWidth,
+      bottom: car.y + halfHeight,
     });
     drawCar(ctx, car);
     ctx.restore();

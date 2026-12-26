@@ -1,5 +1,8 @@
+import { FixedStepper } from "./game/fixedStepper";
 import { Keyboard } from "./input/keyboard";
+import { interpolate } from "./render/interpolate";
 import { Renderer } from "./render/renderer";
+import { step } from "./simulation/step";
 import { START_STATE } from "./simulation/types";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
@@ -9,12 +12,35 @@ if (canvas === null) {
 
 const renderer = new Renderer(canvas);
 const keyboard = new Keyboard();
+const stepper = new FixedStepper();
+
+// We keep the last two states, so we can draw the car between them.
+let previousState = START_STATE;
+let currentState = START_STATE;
+let lastFrameTime = performance.now();
 
 window.addEventListener("resize", () => renderer.resize());
 
-/** Draws one frame, then asks the browser to call it again for the next one. */
-function frame(): void {
-  renderer.draw(START_STATE, keyboard.readInput());
+/** Runs once per screen frame. The browser passes the time in milliseconds. */
+function frame(now: number): void {
+  // The first frame can start slightly before lastFrameTime, so never go below 0.
+  const frameTime = Math.max(0, now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+
+  if (keyboard.takeReset()) {
+    previousState = START_STATE;
+    currentState = START_STATE;
+  }
+
+  const input = keyboard.readInput();
+  const steps = stepper.addFrame(frameTime);
+  for (let i = 0; i < steps; i++) {
+    previousState = currentState;
+    currentState = step(currentState, input);
+  }
+
+  const visibleState = interpolate(previousState, currentState, stepper.progress);
+  renderer.draw(visibleState, input);
   requestAnimationFrame(frame);
 }
 

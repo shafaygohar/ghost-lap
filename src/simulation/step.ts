@@ -1,10 +1,7 @@
-import { DRIVING, STEPS_PER_SECOND } from "../config";
+import { DRIVING, STEP_TIME } from "../config";
 import { clamp } from "./math";
 import { cos, sin } from "./trig";
 import type { CarInput, CarState } from "./types";
-
-/** How much game time one step covers, in seconds. */
-const STEP_TIME = 1 / STEPS_PER_SECOND;
 
 /**
  * Moves the car forward in time by one step.

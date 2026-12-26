@@ -3,6 +3,10 @@
 
 /** How often the simulation updates. Changing it breaks saved replays. */
 export const STEPS_PER_SECOND = 60;
+/** How much game time one step covers, in seconds. */
+export const STEP_TIME = 1 / STEPS_PER_SECOND;
+/** Longest time one screen frame may count for. Stops a huge jump after a pause. */
+export const MAX_FRAME_TIME = 0.25;
 
 export const DRIVING = {
   /** Fastest forward speed, in m/s. 40 is 144 km/h. */
