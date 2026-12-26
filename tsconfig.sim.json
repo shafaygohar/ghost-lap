@@ -1,0 +1,9 @@
+{
+  // Checks the simulation with all browser types removed (no "DOM" in lib).
+  // Using the canvas, window or keyboard in there becomes a type error.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"]
+  },
+  "include": ["src/simulation"]
+}

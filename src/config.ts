@@ -1,5 +1,23 @@
 // Every tuning number in the game lives here.
-// Distances are in metres and angles are in radians.
+// Distances are in metres, times in seconds and angles in radians.
+
+/** How often the simulation updates. Changing it breaks saved replays. */
+export const STEPS_PER_SECOND = 60;
+
+export const DRIVING = {
+  /** Fastest forward speed, in m/s. 40 is 144 km/h. */
+  topSpeed: 40,
+  /** Speed gained per second. Higher reaches top speed sooner. */
+  acceleration: 16,
+  /** Speed lost per second while braking. Higher stops sooner. */
+  brakeStrength: 35,
+  /** Speed lost per second with no pedal pressed. Lower rolls further. */
+  coastSlowdown: 6,
+  /** Fastest reversing speed, in m/s. */
+  topReverseSpeed: 12,
+  /** Speed gained per second while reversing. */
+  reverseAcceleration: 10,
+};
 
 export const CAR = {
   /** Nose to tail. Changes only how the car looks. */
