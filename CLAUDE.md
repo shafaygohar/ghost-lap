@@ -23,9 +23,8 @@ Node and PostgreSQL come later; do not install them now.
 ## Working style
 The user is a 3rd semester CS student who knows basic C++ and is new to TypeScript, web development and Git. They must be able to explain all of the code in an interview.
 
-- Build one step at a time. After each step, stop, say how to test it, and wait for a reply.
+- Build a whole milestone in one go. Stop only for decisions the user must make.
 - Explain new ideas in simple English, comparing them to C++ when useful.
 - Keep code simple and readable. Add no features that were not asked for.
-- Leave one small function per step for the user to write: a safe placeholder plus a failing test. Give hints, not the answer, unless asked.
+- Write all the code. Save the teaching and interview questions for 1 to 2 sessions at the end.
 - After each working step, suggest a Git commit message. The user makes the commits.
-- At the end of the milestone, ask 5 interview-style questions about the code.
