@@ -12,6 +12,7 @@ const GAME_KEYS = [
   "KeyD",
   "Space",
   "KeyR",
+  "F1",
 ];
 
 /** Remembers which keys are held down right now. */
@@ -19,6 +20,7 @@ export class Keyboard {
   // A Set holds each value at most once, like std::set in C++.
   private readonly heldKeys = new Set<string>();
   private resetPressed = false;
+  private debugPressed = false;
 
   constructor() {
     window.addEventListener("keydown", (event) => {
@@ -33,6 +35,9 @@ export class Keyboard {
       // A held key sends keydown again and again. Only the first one counts.
       if (event.code === "KeyR" && !event.repeat) {
         this.resetPressed = true;
+      }
+      if (event.code === "F1" && !event.repeat) {
+        this.debugPressed = true;
       }
     });
 
@@ -61,6 +66,13 @@ export class Keyboard {
   takeReset(): boolean {
     const pressed = this.resetPressed;
     this.resetPressed = false;
+    return pressed;
+  }
+
+  /** True once for each press of F1, in the same way as takeReset. */
+  takeDebugToggle(): boolean {
+    const pressed = this.debugPressed;
+    this.debugPressed = false;
     return pressed;
   }
 

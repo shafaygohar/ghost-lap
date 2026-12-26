@@ -1,6 +1,7 @@
 import { FixedStepper } from "./game/fixedStepper";
 import { Keyboard } from "./input/keyboard";
 import { Camera } from "./render/camera";
+import { FpsCounter } from "./render/fps";
 import { interpolate } from "./render/interpolate";
 import { Renderer } from "./render/renderer";
 import { step } from "./simulation/step";
@@ -15,11 +16,13 @@ const renderer = new Renderer(canvas);
 const camera = new Camera();
 const keyboard = new Keyboard();
 const stepper = new FixedStepper();
+const fpsCounter = new FpsCounter();
 
 // We keep the last two states, so we can draw the car between them.
 let previousState = START_STATE;
 let currentState = START_STATE;
 let lastFrameTime = performance.now();
+let debugVisible = false;
 
 window.addEventListener("resize", () => renderer.resize());
 
@@ -35,6 +38,10 @@ function frame(now: number): void {
     camera.reset();
   }
 
+  if (keyboard.takeDebugToggle()) {
+    debugVisible = !debugVisible;
+  }
+
   const input = keyboard.readInput();
   const steps = stepper.addFrame(frameTime);
   for (let i = 0; i < steps; i++) {
@@ -44,7 +51,8 @@ function frame(now: number): void {
 
   const visibleState = interpolate(previousState, currentState, stepper.progress);
   const centre = camera.follow(visibleState, frameTime);
-  renderer.draw(visibleState, centre, input);
+  const fps = fpsCounter.addFrame(frameTime);
+  renderer.draw(visibleState, centre, debugVisible ? fps : null);
   requestAnimationFrame(frame);
 }
 

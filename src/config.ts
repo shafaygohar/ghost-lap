@@ -32,9 +32,9 @@ export const DRIVING = {
   /** Part of the sideways speed the tyres remove each step. Lower slides more. */
   grip: 0.15,
   /** Grip while the handbrake is held. Lower gives longer, wider slides. */
-  handbrakeGrip: 0.03,
+  handbrakeGrip: 0.04,
   /** Grip regained per second after a drift. Lower recovers more gently. */
-  gripRecovery: 0.3,
+  gripRecovery: 0.2,
   /** Forward speed lost per second while the handbrake is held. */
   handbrakeDrag: 5,
 };
@@ -59,4 +59,6 @@ export const VIEW = {
   lookAheadTime: 0.3,
   /** How quickly the camera glides to its new place. Higher is snappier. */
   cameraSpeed: 4,
+  /** Seconds between updates of the FPS number. Higher is steadier but slower to react. */
+  fpsUpdateTime: 0.5,
 };

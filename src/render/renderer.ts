@@ -1,9 +1,9 @@
 import { VIEW } from "../config";
-import type { CarInput, CarState } from "../simulation/types";
+import type { CarState } from "../simulation/types";
 import type { Point } from "./camera";
 import { drawCar } from "./car";
 import { drawGrid } from "./grid";
-import { drawInputText } from "./hud";
+import { drawDebugPanel, drawSpeed } from "./hud";
 
 const ASPHALT_COLOUR = "#23262b";
 
@@ -29,8 +29,11 @@ export class Renderer {
     this.canvas.height = Math.round(window.innerHeight * pixelRatio);
   }
 
-  /** Draws one frame. The centre is the point shown in the middle of the screen. */
-  draw(car: CarState, centre: Point, input: CarInput): void {
+  /**
+   * Draws one frame. The centre is the point shown in the middle of the screen.
+   * If fps is null, the debug panel is hidden.
+   */
+  draw(car: CarState, centre: Point, fps: number | null): void {
     const { ctx, canvas } = this;
 
     ctx.fillStyle = ASPHALT_COLOUR;
@@ -58,7 +61,10 @@ export class Renderer {
     // Text is placed in ordinary screen pixels, not metres.
     ctx.save();
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-    drawInputText(ctx, input);
+    drawSpeed(ctx, car, window.innerWidth, window.innerHeight);
+    if (fps !== null) {
+      drawDebugPanel(ctx, car, fps);
+    }
     ctx.restore();
   }
 }

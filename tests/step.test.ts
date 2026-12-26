@@ -80,6 +80,31 @@ describe("handbrake", () => {
   });
 });
 
+describe("recovering from a drift", () => {
+  const CORNER: CarInput = { ...ACCELERATE, right: true };
+
+  it("brings grip back bit by bit after the handbrake is released", () => {
+    const fast = drive(START_STATE, ACCELERATE, 5);
+    const drifting = drive(fast, { ...CORNER, handbrake: true }, 0.5);
+    expect(drifting.grip).toBe(DRIVING.handbrakeGrip);
+
+    const recovering = drive(drifting, ACCELERATE, 0.1);
+    expect(recovering.grip).toBeGreaterThan(DRIVING.handbrakeGrip);
+    expect(recovering.grip).toBeLessThan(DRIVING.grip);
+
+    const recovered = drive(drifting, ACCELERATE, 1);
+    expect(recovered.grip).toBe(DRIVING.grip);
+  });
+
+  it("stops the slide within a second", () => {
+    const fast = drive(START_STATE, ACCELERATE, 5);
+    const drifting = drive(fast, { ...CORNER, handbrake: true }, 1);
+    const recovered = drive(drifting, ACCELERATE, 1);
+    expect(sidewaysSpeed(drifting)).toBeGreaterThan(5);
+    expect(sidewaysSpeed(recovered)).toBeLessThan(1);
+  });
+});
+
 describe("repeatability", () => {
   /** Drives a fixed list of keys that uses every part of the simulation. */
   function driveSameRoute(): CarState {
