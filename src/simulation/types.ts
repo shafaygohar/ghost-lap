@@ -1,5 +1,14 @@
 import { CAR, DRIVING } from "../config";
 
+/** A place in the world, in metres. */
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** What the car is driving on. */
+export type Surface = "road" | "grass";
+
 /** Everything that describes the car at one moment. */
 export interface CarState {
   /** Position in metres. x grows to the right, y grows DOWN, like the canvas. */

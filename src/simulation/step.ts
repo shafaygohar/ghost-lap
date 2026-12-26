@@ -2,13 +2,13 @@ import { DRIVING, STEP_TIME } from "../config";
 import { clamp, moveToward } from "./math";
 import { steerDirection, steeringStrength } from "./steering";
 import { cos, sin } from "./trig";
-import type { CarInput, CarState } from "./types";
+import type { CarInput, CarState, Surface } from "./types";
 
 /**
  * Moves the car forward in time by one step.
  * It never changes the old state. It returns a new one instead.
  */
-export function step(state: CarState, input: CarInput): CarState {
+export function step(state: CarState, input: CarInput, surface: Surface = "road"): CarState {
   // 1. Turn the car. The velocity still points the old way for now.
   const heading = nextHeading(state, input);
 
@@ -23,8 +23,8 @@ export function step(state: CarState, input: CarInput): CarState {
   const oldSideways = dot(state.vx, state.vy, rightX, rightY);
 
   // 4. The pedals change the forward part. Grip shrinks the sideways part.
-  const forward = nextForwardSpeed(oldForward, input);
-  const grip = nextGrip(state.grip, input.handbrake);
+  const forward = nextForwardSpeed(oldForward, input, surface);
+  const grip = nextGrip(state.grip, input.handbrake, surface);
   const sideways = oldSideways * (1 - grip);
 
   // 5. Join the two parts again, then move the car.
@@ -41,12 +41,16 @@ export function step(state: CarState, input: CarInput): CarState {
   };
 }
 
-/** The handbrake drops grip at once. After release, grip returns bit by bit. */
-function nextGrip(grip: number, handbrake: boolean): number {
+/** The handbrake and grass drop grip at once. Afterwards, grip returns bit by bit. */
+function nextGrip(grip: number, handbrake: boolean, surface: Surface): number {
   if (handbrake) {
     return DRIVING.handbrakeGrip;
   }
-  return moveToward(grip, DRIVING.grip, DRIVING.gripRecovery * STEP_TIME);
+  if (surface === "grass" && grip > DRIVING.grassGrip) {
+    return DRIVING.grassGrip;
+  }
+  const normalGrip = surface === "grass" ? DRIVING.grassGrip : DRIVING.grip;
+  return moveToward(grip, normalGrip, DRIVING.gripRecovery * STEP_TIME);
 }
 
 /** Dot product: how much of arrow a points along arrow b (b has length 1). */
@@ -65,7 +69,7 @@ function nextHeading(state: CarState, input: CarInput): number {
 }
 
 /** Works out the new forward speed. A negative speed means reversing. */
-function nextForwardSpeed(speed: number, input: CarInput): number {
+function nextForwardSpeed(speed: number, input: CarInput, surface: Surface): number {
   let newSpeed = speed;
 
   if (input.brake) {
@@ -83,6 +87,11 @@ function nextForwardSpeed(speed: number, input: CarInput): number {
 
   if (input.handbrake) {
     newSpeed = moveToward(newSpeed, 0, DRIVING.handbrakeDrag * STEP_TIME);
+  }
+
+  // Grass only slows a car that is too fast for it, so it can never stop the car.
+  if (surface === "grass" && newSpeed > DRIVING.grassTopSpeed) {
+    newSpeed = moveToward(newSpeed, DRIVING.grassTopSpeed, DRIVING.grassDrag * STEP_TIME);
   }
 
   return clamp(newSpeed, -DRIVING.topReverseSpeed, DRIVING.topSpeed);

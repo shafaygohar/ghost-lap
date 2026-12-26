@@ -1,0 +1,67 @@
+import { startRace, stepRace, type RaceState } from "../src/simulation/race";
+import type { LapEvent } from "../src/simulation/lap";
+import type { Track } from "../src/simulation/track";
+import type { CarInput } from "../src/simulation/types";
+
+/** Difference between two angles, from -PI to PI. */
+function angleBetween(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
+/** A simple robot that follows the middle of the road, and brakes before corners. */
+export function robotInput(race: RaceState, track: Track): CarInput {
+  const { car } = race;
+  const line = track.centreLine;
+  const speed = Math.hypot(car.vx, car.vy);
+
+  let nearest = 0;
+  for (let i = 1; i < line.length; i++) {
+    if (distance(line[i], car) < distance(line[nearest], car)) {
+      nearest = i;
+    }
+  }
+
+  /** How far the car must turn to face a point this many metres further on. */
+  function turnTowards(metres: number): number {
+    let i = nearest;
+    let travelled = 0;
+    while (travelled < metres) {
+      const next = (i + 1) % line.length;
+      travelled += distance(line[i], line[next]);
+      i = next;
+    }
+    return angleBetween(car.heading, Math.atan2(line[i].y - car.y, line[i].x - car.x));
+  }
+
+  const turn = turnTowards(6 + speed * 0.25);
+  const cornerAhead = Math.abs(turnTowards(10 + speed * 0.7));
+  const tooFast = speed > 40 - cornerAhead * 22 && speed > 14;
+  return {
+    accelerate: !tooFast,
+    brake: tooFast,
+    left: turn < -0.04,
+    right: turn > 0.04,
+    handbrake: false,
+  };
+}
+
+/** Lets the robot drive, and returns the inputs it used and the events that happened. */
+export function robotDrive(track: Track, seconds: number): { inputs: CarInput[]; events: LapEvent[] } {
+  const inputs: CarInput[] = [];
+  const events: LapEvent[] = [];
+  let race = startRace(track);
+  for (let i = 0; i < seconds * 60; i++) {
+    const input = robotInput(race, track);
+    const result = stepRace(race, input, track);
+    race = result.race;
+    inputs.push(input);
+    if (result.event !== null) {
+      events.push(result.event);
+    }
+  }
+  return { inputs, events };
+}
+
+function distance(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}

@@ -84,3 +84,67 @@ Step 1 notes: I install Git with `winget`. You then set your own name and email 
 
 ## Not in this milestone
 Tracks, lap timing, ghosts, sign-in, leaderboards, server, sound, skid marks, screen shake, touch controls.
+
+# Milestone 2: a real time trial
+
+## Milestone 2: Context
+Milestone 1 gave us a car that feels good on an empty surface. Milestone 2 turns it into a real time trial: one track, fair lap timing and a best time that is remembered.
+
+**Your choices:** GitHub waits until the game is finished, so item 9 (going online) and the "live link" check move to a later milestone. Your email stays as it is. A lap with a missed checkpoint is not counted, and the next lap starts at once.
+
+## Milestone 2: How it fits together
+```
+keys -> stepRace(race, input, track) -> new race state -> renderer
+          1. road or grass?  2. move the car  3. crossed a line?
+                                 |
+                 "lap finished" event -> best lap -> localStorage
+```
+The simulation knows nothing about best laps, storage or the screen. It only reports events: started, checkpoint, finished, not counted.
+
+## Milestone 2: Files
+| File | What it does |
+|---|---|
+| `src/simulation/track.ts` (new) | Track type; turns the centre points into a smooth closed road; `isOnRoad`; start position |
+| `src/simulation/tracks/firstTrack.ts` (new) | The circuit as pure data: points, road width, checkpoint positions, start heading |
+| `src/simulation/lap.ts` (new) | Line crossing, checkpoint order, lap time |
+| `src/simulation/race.ts` (new) | `stepRace`: joins car, surface and lap into one pure step |
+| `src/simulation/step.ts` | `step` gets a third input, the surface. It defaults to road, so Milestone 1 tests stay unchanged |
+| `src/game/lapBoard.ts` (new) | Compares laps and works out the time gained or lost |
+| `src/game/storage.ts` (new) | Loads and saves the best lap safely |
+| `src/render/road.ts`, `skidMarks.ts`, `minimap.ts` (new) | Draw the road, kerbs and finish line; the skid marks; the minimap |
+| `src/render/hud.ts`, `renderer.ts`, `src/main.ts` | Lap times and messages; drawing order; connecting it all |
+| `src/config.ts` | New commented numbers: grass, checkpoint width, skid marks, minimap |
+| `docs/DESIGN.md` | This design added as a Milestone 2 section |
+
+Reused: `clamp`, `moveToward`, the sin/cos table, `lerp`/`interpolate`, `sidewaysSpeed`, `FixedStepper`, `Keyboard.takeReset`.
+
+## Milestone 2: Key design decisions
+**Track.** 42 hand-placed points, smoothed into a curve that passes through every point (Catmull-Rom, using only `+ - * /`). About 1.3 km long and 12 m wide. Adding a track later means adding one data file.
+
+**Road or grass.** Find the shortest distance from the car's centre to the centre line. If it is at most half the road width, the car is on the road. Comparing squared distances avoids a square root.
+
+**Grass.** Grip drops at once and returns gradually, like after a drift. Speed above the grass limit (about 50 km/h) bleeds off instead of being cut instantly. Below the limit the car can always accelerate, so it never gets stuck.
+
+**Line crossing.** Each line has a forward direction. The car crossed it if it was behind before the step and in front after it, within the line's width. Backwards crossings are ignored. Lines reach slightly past the road, so running a little wide is fine but a real shortcut misses them.
+
+**Checkpoints.** About 8, placed so that each possible shortcut skips one. Only the next one in order can be passed.
+
+**Lap time.** The car moves in a straight line within a step, so if it goes from 0.2 m behind the line to 0.6 m past it, it crossed a quarter of the way through the step. We count whole steps plus these fractions and store whole milliseconds.
+
+**Laps.** The clock starts at the first crossing, and each finish starts the next lap. R puts the car about 15 m before the line, standing still. It clears the current lap and keeps the best.
+
+**Saving.** One entry per track, holding the time, the checkpoint times and a version number. Changing the driving or the track means raising the version, so unfair old times are ignored. Loading and saving are wrapped in `try`/`catch`, and loaded data is checked before use. If anything is wrong, the game runs with no saved best.
+
+**Skid marks.** Recorded per simulation step, so they look the same at any refresh rate. A fixed-size list overwrites the oldest marks. Only road pieces and marks on screen are drawn, which halved the drawing time. They are visual only.
+
+**Screen layout.** Lap times and the +/- time at the top centre, minimap top right, speed bottom right, F1 panel top left. The faint grid stays on the grass, so movement is still visible there. I may zoom out a little if corners arrive too quickly at top speed.
+
+## Milestone 2: Verification
+- `npm run check`, `npm test` and `npm run build` pass, including every Milestone 1 test.
+- New tests: road or grass; grass slows but never stops the car; valid lap; missed checkpoint; checkpoints in the wrong order; finish crossed backwards; lap time accuracy to 0.001 s against a hand-calculated crossing; same inputs give the same lap time; empty, broken and blocked storage.
+- A small test driver steers around the real track. It proves the track can be finished, and gives a rough lap time to aim for 30-45 s.
+- In the browser: a full lap, the +/- time, NEW BEST, a cut corner, R, a reload that keeps the best time, no console errors, and drawing time per frame with skid marks full.
+- You judge the feel, the track's difficulty and your real lap time.
+
+## Milestone 2: Not in this milestone
+Going online (moved to later), ghosts, accounts, leaderboard, server, sound, touch controls, more tracks.
