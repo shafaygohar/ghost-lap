@@ -1,3 +1,8 @@
+import { VIEW } from "../config";
+import type { CarState } from "../simulation/types";
+import { drawCar } from "./car";
+import { drawGrid } from "./grid";
+
 const ASPHALT_COLOUR = "#23262b";
 
 /** Owns the canvas: keeps its size correct and draws each frame. */
@@ -22,8 +27,28 @@ export class Renderer {
     this.canvas.height = Math.round(window.innerHeight * pixelRatio);
   }
 
-  draw(): void {
-    this.ctx.fillStyle = ASPHALT_COLOUR;
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+  draw(car: CarState): void {
+    const { ctx, canvas } = this;
+
+    ctx.fillStyle = ASPHALT_COLOUR;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // From here until restore, we draw in metres instead of pixels,
+    // with the world point (0, 0) in the middle of the screen.
+    const scale = VIEW.pixelsPerMetre * window.devicePixelRatio;
+    const halfWidth = canvas.width / 2 / scale;
+    const halfHeight = canvas.height / 2 / scale;
+
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(scale, scale);
+    drawGrid(ctx, {
+      left: -halfWidth,
+      top: -halfHeight,
+      right: halfWidth,
+      bottom: halfHeight,
+    });
+    drawCar(ctx, car);
+    ctx.restore();
   }
 }

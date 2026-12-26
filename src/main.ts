@@ -1,4 +1,5 @@
 import { Renderer } from "./render/renderer";
+import { START_STATE } from "./simulation/types";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (canvas === null) {
@@ -6,10 +7,10 @@ if (canvas === null) {
 }
 
 const renderer = new Renderer(canvas);
-renderer.draw();
+renderer.draw(START_STATE);
 
 // Changing a canvas's size wipes it, so draw again afterwards.
 window.addEventListener("resize", () => {
   renderer.resize();
-  renderer.draw();
+  renderer.draw(START_STATE);
 });
