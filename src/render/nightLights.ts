@@ -1,4 +1,5 @@
 import { NIGHT } from "../config";
+import { boostPower } from "../simulation/boost";
 import type { Gate, Track } from "../simulation/track";
 import type { CarState, Point } from "../simulation/types";
 import type { CarLook } from "./car";
@@ -30,12 +31,15 @@ export class NightLights {
   private readonly beam = paintBeam("#ffffff");
   private readonly redGlow = paintGlow("#ff3020");
   private readonly yellowGlow = paintGlow(PALETTE.nextCheckpoint);
+  private readonly boostGlow = paintGlow(PALETTE.boost);
+  private readonly boostPads: Gate[];
   private readonly sheet = makeCanvas(1, 1);
 
   constructor(track: Track, theme: NightTheme) {
     this.theme = theme;
     this.lamps = placeLamps(track, theme.lampColours.length);
     this.lampGlows = theme.lampColours.map(paintGlow);
+    this.boostPads = track.boostPads;
   }
 
   draw(
@@ -64,6 +68,15 @@ export class NightLights {
     }
     if (nextGate !== undefined) {
       drawGlow(ctx, this.yellowGlow, nextGate.x, nextGate.y, nextGate.halfWidth * 1.2);
+    }
+    for (const pad of this.boostPads) {
+      drawGlow(ctx, this.boostGlow, pad.x, pad.y, 9);
+    }
+    if (car.boost > 0) {
+      const x = car.x - Math.cos(car.heading) * 4;
+      const y = car.y - Math.sin(car.heading) * 4;
+      ctx.globalAlpha = boostPower(car.boost);
+      drawGlow(ctx, this.boostGlow, x, y, 4);
     }
     if (look.lightsOn) {
       ctx.globalAlpha = look.braking ? 0.9 : 0.3;
@@ -111,6 +124,9 @@ export class NightLights {
     }
     if (nextGate !== undefined) {
       drawGlow(sheet, this.hole, nextGate.x, nextGate.y, nextGate.halfWidth * 1.6);
+    }
+    for (const pad of this.boostPads) {
+      drawGlow(sheet, this.hole, pad.x, pad.y, 11);
     }
     drawGlow(sheet, this.hole, car.x, car.y, 8);
     if (look.lightsOn) {

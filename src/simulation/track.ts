@@ -1,4 +1,4 @@
-import { DRIVING, TRACK } from "../config";
+import { BOOST, DRIVING, TRACK } from "../config";
 import { cos, sin } from "./trig";
 import type { CarState, Point } from "./types";
 
@@ -13,6 +13,18 @@ export interface TrackData {
   points: Point[];
   /** Which points have a checkpoint, in driving order. Point 0 is the finish line. */
   checkpoints: number[];
+  /** Boost pads. A track without this has none. */
+  boostPads?: PadPlace[];
+  /** Raise this by 1 after changing the track, so unfair old best laps are ignored. Starts at 1. */
+  layout?: number;
+}
+
+/** Where a boost pad lies. */
+export interface PadPlace {
+  /** Place along the track, counted in points. 1.5 is halfway between points 1 and 2. */
+  at: number;
+  /** Metres to the right of the middle of the road. Negative is left. */
+  right: number;
 }
 
 /** An invisible line across the road. */
@@ -32,6 +44,9 @@ export interface Track {
   centreLine: Point[];
   finishLine: Gate;
   checkpoints: Gate[];
+  /** The middle of each boost pad, with its direction. */
+  boostPads: Gate[];
+  layout: number;
   /** Where the car waits before the start line. */
   startCar: CarState;
 }
@@ -50,6 +65,8 @@ export function buildTrack(data: TrackData): Track {
     centreLine,
     finishLine,
     checkpoints: data.checkpoints.map(gateAt),
+    boostPads: (data.boostPads ?? []).map((place) => makePad(centreLine, place)),
+    layout: data.layout ?? 1,
     startCar: {
       x: finishLine.x - cos(data.startHeading) * TRACK.startDistance,
       y: finishLine.y - sin(data.startHeading) * TRACK.startDistance,
@@ -57,6 +74,7 @@ export function buildTrack(data: TrackData): Track {
       vy: 0,
       heading: data.startHeading,
       grip: DRIVING.grip,
+      boost: 0,
     },
   };
 }
@@ -130,4 +148,11 @@ function makeGate(line: Point[], index: number, halfWidth: number): Gate {
   const length = Math.sqrt(x * x + y * y);
 
   return { ...line[index], forwardX: x / length, forwardY: y / length, halfWidth };
+}
+
+/** Makes a boost pad: like a gate, but moved to one side of the road. */
+function makePad(line: Point[], { at, right }: PadPlace): Gate {
+  const gate = makeGate(line, Math.round(at * TRACK.smoothness), BOOST.padWidth / 2);
+  // (-forwardY, forwardX) points to the right side of the road.
+  return { ...gate, x: gate.x - gate.forwardY * right, y: gate.y + gate.forwardX * right };
 }

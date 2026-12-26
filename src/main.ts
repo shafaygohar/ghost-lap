@@ -1,3 +1,4 @@
+import { CARS } from "./cars";
 import { COURSES } from "./courses";
 import { Keyboard } from "./input/keyboard";
 import { Menu } from "./menu/menu";
@@ -13,10 +14,12 @@ if (canvas === null || menuElement === null) {
 
 const keyboard = new Keyboard();
 const fpsCounter = new FpsCounter();
-const menu = new Menu(menuElement, COURSES, selectTrack, drive);
+const menu = new Menu(menuElement, COURSES, CARS, { selectTrack, selectCar, drive });
 
-let session = new Session(COURSES[0]);
-let renderer = new Renderer(canvas, session.track, COURSES[0].theme);
+let course = COURSES[0];
+let car = CARS[0];
+let session = new Session(course, car);
+let renderer = new Renderer(canvas, session.track, course.theme, car.style);
 let lastFrameTime = performance.now();
 let debugVisible = false;
 
@@ -24,10 +27,17 @@ window.addEventListener("resize", () => renderer.resize());
 
 /** Shows another track behind the menu. */
 function selectTrack(index: number): void {
-  const course = COURSES[index];
+  course = COURSES[index];
   renderer.release();
-  session = new Session(course);
-  renderer = new Renderer(canvas!, session.track, course.theme);
+  session = new Session(course, car);
+  renderer = new Renderer(canvas!, session.track, course.theme, car.style);
+}
+
+/** Puts another car on the same track. */
+function selectCar(index: number): void {
+  car = CARS[index];
+  session = new Session(course, car);
+  renderer.setCar(car.style);
 }
 
 /** Closes the menu and hands the keys to the car. */

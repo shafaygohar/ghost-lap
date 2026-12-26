@@ -2,7 +2,9 @@ import { SCREEN, VIEW, WORLD } from "../config";
 import type { LapBoard } from "../game/lapBoard";
 import type { Track } from "../simulation/track";
 import type { CarState, Point } from "../simulation/types";
+import { drawBoostPads } from "./boostPads";
 import { CarPicture, type CarLook } from "./car";
+import type { CarStyle } from "./carStyles";
 import { drawCheckpoints } from "./checkpoints";
 import { drawGround, makeGroundTexture } from "./ground";
 import { drawDebugPanel, drawLapTimes, drawSpeed } from "./hud";
@@ -18,6 +20,8 @@ import type { Theme } from "./themes";
 export interface Scene {
   car: CarState;
   look: CarLook;
+  /** Speed at which the bar on the display is full, in m/s. */
+  topSpeed: number;
   /** The point shown in the middle of the screen. */
   centre: Point;
   /** Which checkpoint must be passed next, counted from 0. */
@@ -43,12 +47,12 @@ export class Renderer {
   /** Only exists on night tracks. */
   private readonly night: NightLights | null;
   private readonly scenery: Scenery;
-  private readonly carPicture = new CarPicture();
+  private carPicture: CarPicture;
   private roadTiles: RoadTiles;
   private tileScale: number;
   private readonly minimapRoad: Path2D;
 
-  constructor(canvas: HTMLCanvasElement, track: Track, theme: Theme) {
+  constructor(canvas: HTMLCanvasElement, track: Track, theme: Theme, carStyle: CarStyle) {
     const ctx = canvas.getContext("2d");
     if (ctx === null) {
       throw new Error("This browser does not support the 2D canvas");
@@ -63,7 +67,13 @@ export class Renderer {
     this.tileScale = chooseTileScale();
     this.roadTiles = new RoadTiles(track, theme, this.tileScale);
     this.minimapRoad = buildMinimapRoad(track);
+    this.carPicture = new CarPicture(carStyle);
     this.resize();
+  }
+
+  /** Shows another car on the same track. */
+  setCar(carStyle: CarStyle): void {
+    this.carPicture = new CarPicture(carStyle);
   }
 
   /** Gives the canvas one pixel per real screen pixel, so it stays sharp. */
@@ -110,6 +120,7 @@ export class Renderer {
     };
     drawGround(ctx, view, this.theme, this.groundTexture);
     this.roadTiles.draw(ctx, view);
+    drawBoostPads(ctx, track.boostPads);
     scene.skidMarks.draw(ctx, view);
     drawCheckpoints(ctx, track.checkpoints, scene.nextCheckpoint);
     this.scenery.drawBelowCar(ctx, view);
@@ -127,7 +138,7 @@ export class Renderer {
     // Text is placed in ordinary screen pixels, not metres.
     ctx.save();
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-    drawSpeed(ctx, car, window.innerWidth, window.innerHeight);
+    drawSpeed(ctx, car, scene.topSpeed, window.innerWidth, window.innerHeight);
     drawLapTimes(ctx, scene.board, scene.currentTime, window.innerWidth);
     drawMinimap(ctx, track, this.minimapRoad, car, scene.nextCheckpoint, window.innerWidth);
     if (scene.fps !== null) {

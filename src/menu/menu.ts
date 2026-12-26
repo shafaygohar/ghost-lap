@@ -1,32 +1,50 @@
+import type { Car } from "../cars";
+import type { Driving } from "../config";
 import type { Course } from "../courses";
 import { formatTime } from "../game/lapBoard";
 import { loadBestLap } from "../game/storage";
+import { CarPicture } from "../render/car";
+import { makeCanvas } from "../render/paint";
+import { toKmh } from "../render/units";
+import { steeringStrength } from "../simulation/steering";
 import { buildTrack, type Track } from "../simulation/track";
+import { START_STATE } from "../simulation/types";
 
-/** The track menu. It is made of normal HTML, so buttons and focus work by themselves. */
+/** What the menu asks the game to do. */
+interface MenuActions {
+  selectTrack: (index: number) => void;
+  selectCar: (index: number) => void;
+  drive: () => void;
+}
+
+/** The menu for choosing a track and a car. It is made of normal HTML, so buttons and focus work by themselves. */
 export class Menu {
   private readonly element: HTMLElement;
   private readonly courses: Course[];
-  private readonly buttons: HTMLButtonElement[];
-  private readonly onSelect: (index: number) => void;
-  private readonly onDrive: () => void;
-  private selected = 0;
+  private readonly cars: Car[];
+  private readonly actions: MenuActions;
+  private readonly trackButtons: HTMLButtonElement[];
+  private readonly carButtons: HTMLButtonElement[];
+  private track = 0;
+  private car = 0;
 
-  constructor(element: HTMLElement, courses: Course[], onSelect: (index: number) => void, onDrive: () => void) {
+  constructor(element: HTMLElement, courses: Course[], cars: Car[], actions: MenuActions) {
     this.element = element;
     this.courses = courses;
-    this.onSelect = onSelect;
-    this.onDrive = onDrive;
+    this.cars = cars;
+    this.actions = actions;
 
-    const list = element.querySelector(".tracks")!;
-    this.buttons = courses.map((course, index) => {
-      const button = makeTrackButton(course);
-      button.addEventListener("click", () => this.select(index));
-      button.addEventListener("dblclick", () => this.onDrive());
-      list.append(button);
-      return button;
-    });
-    element.querySelector(".drive")!.addEventListener("click", () => this.onDrive());
+    this.trackButtons = courses.map(makeTrackButton);
+    this.carButtons = cars.map(makeCarButton);
+    this.trackButtons.forEach((button, index) => button.addEventListener("click", () => this.selectTrack(index)));
+    this.carButtons.forEach((button, index) => button.addEventListener("click", () => this.selectCar(index)));
+    for (const button of [...this.trackButtons, ...this.carButtons]) {
+      button.addEventListener("dblclick", () => actions.drive());
+    }
+
+    element.querySelector(".tracks")!.append(...this.trackButtons);
+    element.querySelector(".cars")!.append(...this.carButtons);
+    element.querySelector(".drive")!.addEventListener("click", () => actions.drive());
     element.addEventListener("keydown", (event) => this.handleKey(event));
   }
 
@@ -38,34 +56,51 @@ export class Menu {
     this.element.hidden = false;
     this.showBestTimes();
     this.markSelected();
+    this.trackButtons[this.track].focus();
   }
 
   close(): void {
     this.element.hidden = true;
   }
 
-  private select(index: number): void {
-    if (index !== this.selected) {
-      this.selected = index;
-      this.onSelect(index);
+  private selectTrack(index: number): void {
+    if (index !== this.track) {
+      this.track = index;
+      this.actions.selectTrack(index);
     }
     this.markSelected();
+    this.trackButtons[index].focus();
   }
 
-  /** Up and down choose a track, Enter drives. */
+  private selectCar(index: number): void {
+    if (index !== this.car) {
+      this.car = index;
+      this.actions.selectCar(index);
+      this.showBestTimes();
+    }
+    this.markSelected();
+    this.carButtons[index].focus();
+  }
+
+  /** Up and down choose a track, left and right choose a car, Enter drives. */
   private handleKey(event: KeyboardEvent): void {
     // The closed menu can keep the focus for a moment. Those keys belong to the car.
     if (!this.isOpen) {
       return;
     }
 
-    const count = this.courses.length;
+    const tracks = this.courses.length;
+    const cars = this.cars.length;
     if (event.code === "ArrowDown" || event.code === "KeyS") {
-      this.select((this.selected + 1) % count);
+      this.selectTrack((this.track + 1) % tracks);
     } else if (event.code === "ArrowUp" || event.code === "KeyW") {
-      this.select((this.selected + count - 1) % count);
+      this.selectTrack((this.track + tracks - 1) % tracks);
+    } else if (event.code === "ArrowRight" || event.code === "KeyD") {
+      this.selectCar((this.car + 1) % cars);
+    } else if (event.code === "ArrowLeft" || event.code === "KeyA") {
+      this.selectCar((this.car + cars - 1) % cars);
     } else if (event.code === "Enter" && !event.repeat) {
-      this.onDrive();
+      this.actions.drive();
     } else {
       return;
     }
@@ -74,17 +109,20 @@ export class Menu {
   }
 
   private markSelected(): void {
-    this.buttons.forEach((button, index) => {
-      button.setAttribute("aria-pressed", String(index === this.selected));
+    this.trackButtons.forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(index === this.track));
     });
-    this.buttons[this.selected].focus();
+    this.carButtons.forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(index === this.car));
+    });
   }
 
+  /** Shows the best laps of the chosen car. */
   private showBestTimes(): void {
     this.courses.forEach(({ data }, index) => {
-      const best = loadBestLap(data.id, data.checkpoints.length);
+      const best = loadBestLap(data, this.cars[this.car].id);
       const text = best === null ? "No time yet" : `Best ${formatTime(best.time)}`;
-      this.buttons[index].querySelector(".best")!.textContent = text;
+      this.trackButtons[index].querySelector(".best")!.textContent = text;
     });
   }
 }
@@ -109,6 +147,43 @@ function makeTrackButton(course: Course): HTMLButtonElement {
     button.append(span);
   }
   return button;
+}
+
+/** Builds one button: a picture of the car, its name, and bars for its top speed and cornering. */
+function makeCarButton(car: Car): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "car";
+
+  // Painted large and shown at half the size, so it stays sharp.
+  const ctx = makeCanvas(200, 100);
+  ctx.translate(98, 48);
+  ctx.scale(30, 30);
+  const parked = { ...START_STATE, heading: 0 };
+  new CarPicture(car.style).draw(ctx, parked, { steer: 0, braking: false, lightsOn: false });
+
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = car.name;
+  const speed = toKmh(car.driving.topSpeed);
+  button.append(ctx.canvas, name, makeBar("Speed", speed / 180), makeBar("Corners", cornering(car.driving) / 3));
+  return button;
+}
+
+/** How quickly the car can turn at about 110 km/h, in radians per second. */
+function cornering(driving: Driving): number {
+  return driving.turnRate * steeringStrength(30, driving);
+}
+
+/** A label above a bar that is filled from 0 (empty) to 1 (full). */
+function makeBar(label: string, amount: number): HTMLSpanElement {
+  const bar = document.createElement("span");
+  bar.className = "bar";
+  bar.textContent = label;
+  const fill = document.createElement("i");
+  fill.style.setProperty("--amount", `${Math.min(amount, 1) * 100}%`);
+  bar.append(fill);
+  return bar;
 }
 
 /** Draws the shape of the track as an SVG picture in the colours of its world. */

@@ -1,3 +1,4 @@
+import { BOOST, DRIVING, type Driving } from "../src/config";
 import { startRace, stepRace, type RaceState } from "../src/simulation/race";
 import type { LapEvent } from "../src/simulation/lap";
 import type { Track } from "../src/simulation/track";
@@ -9,7 +10,7 @@ function angleBetween(from: number, to: number): number {
 }
 
 /** A simple robot that follows the middle of the road, and brakes before corners. */
-export function robotInput(race: RaceState, track: Track): CarInput {
+export function robotInput(race: RaceState, track: Track, driving: Driving = DRIVING): CarInput {
   const { car } = race;
   const line = track.centreLine;
   const speed = Math.hypot(car.vx, car.vy);
@@ -35,7 +36,8 @@ export function robotInput(race: RaceState, track: Track): CarInput {
 
   const turn = turnTowards(6 + speed * 0.25);
   const cornerAhead = Math.abs(turnTowards(10 + speed * 0.7));
-  const tooFast = speed > 40 - cornerAhead * 22 && speed > 14;
+  const topSpeed = driving.topSpeed + (car.boost > 0 ? BOOST.extraSpeed : 0);
+  const tooFast = speed > topSpeed - cornerAhead * 22 && speed > 14;
   return {
     accelerate: !tooFast,
     brake: tooFast,
@@ -46,13 +48,17 @@ export function robotInput(race: RaceState, track: Track): CarInput {
 }
 
 /** Lets the robot drive, and returns the inputs it used and the events that happened. */
-export function robotDrive(track: Track, seconds: number): { inputs: CarInput[]; events: LapEvent[] } {
+export function robotDrive(
+  track: Track,
+  seconds: number,
+  driving: Driving = DRIVING,
+): { inputs: CarInput[]; events: LapEvent[] } {
   const inputs: CarInput[] = [];
   const events: LapEvent[] = [];
-  let race = startRace(track);
+  let race = startRace(track, driving);
   for (let i = 0; i < seconds * 60; i++) {
-    const input = robotInput(race, track);
-    const result = stepRace(race, input, track);
+    const input = robotInput(race, track, driving);
+    const result = stepRace(race, input, track, driving);
     race = result.race;
     inputs.push(input);
     if (result.event !== null) {

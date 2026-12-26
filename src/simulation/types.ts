@@ -21,6 +21,8 @@ export interface CarState {
   readonly heading: number;
   /** How much of the sideways speed the tyres remove each step, right now. */
   readonly grip: number;
+  /** Steps of boost that are left. 0 means no boost. */
+  readonly boost: number;
 }
 
 /** What the player is asking the car to do. true means the key is held down. */
@@ -39,4 +41,5 @@ export const START_STATE: CarState = {
   vy: 0,
   heading: CAR.startHeading,
   grip: DRIVING.grip,
+  boost: 0,
 };

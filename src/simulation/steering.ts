@@ -1,4 +1,4 @@
-import { DRIVING } from "../config";
+import { DRIVING, type Driving } from "../config";
 
 /**
  * Turns the two steering keys into one number:
@@ -23,14 +23,14 @@ export function steerDirection(left: boolean, right: boolean): number {
  * How well the steering works at this speed, from 0 (not at all) to 1 (fully).
  * It is 0 when parked, 1 at fullSteeringSpeed, and a bit less at top speed.
  */
-export function steeringStrength(speed: number): number {
-  const full = DRIVING.fullSteeringSpeed;
+export function steeringStrength(speed: number, driving: Driving = DRIVING): number {
+  const full = driving.fullSteeringSpeed;
 
   if (speed < full) {
     return speed / full;
   }
 
-  // Fast part: 0 at fullSteeringSpeed, 1 at top speed.
-  const howFast = (speed - full) / (DRIVING.topSpeed - full);
-  return 1 - DRIVING.steeringLostAtTopSpeed * howFast;
+  // Fast part: 0 at fullSteeringSpeed, 1 at top speed. A boost does not make steering even weaker.
+  const howFast = Math.min((speed - full) / (driving.topSpeed - full), 1);
+  return 1 - driving.steeringLostAtTopSpeed * howFast;
 }

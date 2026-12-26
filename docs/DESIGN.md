@@ -172,3 +172,17 @@ A late afternoon in autumn: warm grass, rust and gold trees, and long blue-green
 - **Night.** A dark sheet covers the screen. Lamps, headlights and the next checkpoint rub soft holes into it, then lamps add their colour. The sheet is painted at a quarter of the size, because it is blurry anyway.
 - **Session** (`src/session.ts`) holds everything that belongs to one track: race, best lap, camera, smoke and skid marks. Choosing a track makes a new session.
 - **Menu** (`src/menu/`) is normal HTML over the canvas, so buttons and keyboard focus work by themselves. Every track saves its own best lap.
+
+## Boost pads and cars
+
+**Boost pads.** Only on long straights, and not on Maple Ring. They are part of the track data, so they are always in the same place. A pad sets `boost` in the car state to 90 steps (1.5 s). While it counts down, top speed and acceleration are higher. During the last 0.4 s the extra part fades to 0. With `boost` at 0 the driving maths is exactly the same as before.
+
+**Cars.** Each car is one set of driving numbers in `src/config.ts` plus one look in `src/render/carStyles.ts`. `src/cars.ts` joins them. All cars can be used from the start, so there are no upgrades.
+
+| Car | Top speed | Character |
+|---|---|---|
+| Ember | 144 km/h | The first car, unchanged. Slides the most. |
+| Needle | 173 km/h | Fastest, but turns badly at high speed, so it must brake for corners |
+| Gecko | 162 km/h | Turns hardest and grips best |
+
+**Best laps.** Saved for each car on each track, because a lap in a faster car is not comparable. The first car keeps the old name in storage, so older best laps still load. A track has a `layout` number: adding the pads raised it to 2 on three tracks, which ignores laps driven without pads.

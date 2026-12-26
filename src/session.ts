@@ -1,3 +1,4 @@
+import type { Car } from "./cars";
 import type { Course } from "./courses";
 import { FixedStepper } from "./game/fixedStepper";
 import { LapBoard } from "./game/lapBoard";
@@ -13,9 +14,10 @@ import { steerDirection } from "./simulation/steering";
 import { buildTrack, type Track } from "./simulation/track";
 import type { CarInput, CarState } from "./simulation/types";
 
-/** Everything that belongs to driving on one track. A new track gets a new session. */
+/** Everything that belongs to driving one car on one track. Another car or track gets a new session. */
 export class Session {
   readonly track: Track;
+  private readonly car: Car;
   lightsOn: boolean;
 
   // We keep the last two car states, so we can draw the car between them.
@@ -27,17 +29,18 @@ export class Session {
   private readonly skidMarks = new SkidMarks();
   private readonly smoke = new Smoke();
 
-  constructor(course: Course) {
+  constructor(course: Course, car: Car) {
+    this.car = car;
     this.track = buildTrack(course.data);
     this.lightsOn = course.theme.night !== null;
-    this.race = startRace(this.track);
+    this.race = startRace(this.track, car.driving);
     this.previousCar = this.race.car;
-    this.board = new LapBoard(loadBestLap(this.track.id, this.track.checkpoints.length));
+    this.board = new LapBoard(loadBestLap(this.track, car.id));
   }
 
   /** Puts the car back before the start line. The best lap stays. */
   restart(): void {
-    this.race = startRace(this.track);
+    this.race = startRace(this.track, this.car.driving);
     this.previousCar = this.race.car;
     this.camera.reset();
     this.board.clearNotice();
@@ -56,7 +59,7 @@ export class Session {
 
   private step(input: CarInput): void {
     this.previousCar = this.race.car;
-    const { race, event } = stepRace(this.race, input, this.track);
+    const { race, event } = stepRace(this.race, input, this.track, this.car.driving);
     this.race = race;
     this.skidMarks.addStep(this.previousCar, race.car);
     this.smoke.addStep(race.car);
@@ -64,7 +67,7 @@ export class Session {
     if (event !== null) {
       const isNewBest = this.board.handle(event);
       if (isNewBest && this.board.best !== null) {
-        saveBestLap(this.track.id, this.board.best);
+        saveBestLap(this.track, this.car.id, this.board.best);
       }
     }
   }
@@ -80,6 +83,7 @@ export class Session {
         braking: input.brake || input.handbrake,
         lightsOn: this.lightsOn,
       },
+      topSpeed: this.car.driving.topSpeed,
       centre: this.camera.follow(car, frameTime),
       nextCheckpoint: race.lap.splits.length,
       skidMarks: this.skidMarks,

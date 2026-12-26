@@ -1,13 +1,13 @@
 import { CAR, WORLD } from "../config";
+import { boostPower } from "../simulation/boost";
 import { clamp } from "../simulation/math";
 import type { CarState } from "../simulation/types";
 import { sidewaysSpeed } from "./hud";
+import type { CarStyle } from "./carStyles";
 import { drawBeam, paintBeam } from "./light";
 import { makeCanvas } from "./paint";
 import { PALETTE } from "./palette";
 
-const BODY_DARK = "#a83a17";
-const BODY_LIGHT = "#ffc08f";
 const CARBON = "#1b2027";
 const GLASS = "#14303b";
 const GLASS_SHINE = "rgba(190, 225, 230, 0.55)";
@@ -21,25 +21,6 @@ const PICTURE_LENGTH = 6;
 const PICTURE_WIDTH = 3.4;
 const PICTURE_SCALE = 44;
 
-/**
- * Right half of the body outline, from nose to tail, in metres.
- * x points forwards and y to the side. The left half is the mirror image.
- */
-const OUTLINE = [
-  [2.36, 0],
-  [2.34, 0.55],
-  [2.12, 0.96],
-  [1.72, 1.1], // Front wheel arch.
-  [1.1, 1.08],
-  [0.6, 0.86], // Narrow waist.
-  [-0.3, 0.84],
-  [-0.8, 1.08], // Wide rear wheel arch.
-  [-1.45, 1.17],
-  [-2.02, 1.08],
-  [-2.26, 0.82],
-  [-2.28, 0],
-];
-
 /** What the driver is doing. It changes only how the car looks. */
 export interface CarLook {
   /** -1 left, 0 straight, 1 right. */
@@ -51,13 +32,25 @@ export interface CarLook {
 
 /** The car. Its parts are painted once, facing right, and then stacked like paper. */
 export class CarPicture {
-  private readonly shadow = paint((ctx) => fillOutline(ctx, PALETTE.dark));
-  private readonly sunnyEdge = paint((ctx) => fillOutline(ctx, BODY_LIGHT));
-  private readonly darkEdge = paint((ctx) => fillOutline(ctx, BODY_DARK));
-  private readonly body = paint(paintBody);
-  private readonly cabin = paint(paintCabin);
-  private readonly wing = paint(paintWing);
+  private readonly shadow: HTMLCanvasElement;
+  private readonly sunnyEdge: HTMLCanvasElement;
+  private readonly darkEdge: HTMLCanvasElement;
+  private readonly body: HTMLCanvasElement;
+  private readonly cabin: HTMLCanvasElement;
+  private readonly wing: HTMLCanvasElement;
   private readonly beam = paintBeam("#ffe9b0");
+  /** x of the rear end of the body. Lights and flames start there. */
+  private readonly tail: number;
+
+  constructor(style: CarStyle) {
+    this.shadow = paint((ctx) => fillOutline(ctx, style, PALETTE.dark));
+    this.sunnyEdge = paint((ctx) => fillOutline(ctx, style, style.bodyLight));
+    this.darkEdge = paint((ctx) => fillOutline(ctx, style, style.bodyDark));
+    this.body = paint((ctx) => paintBody(ctx, style));
+    this.cabin = paint((ctx) => paintCabin(ctx, style));
+    this.wing = paint((ctx) => paintWing(ctx, style));
+    this.tail = tailOf(style);
+  }
 
   draw(ctx: CanvasRenderingContext2D, car: CarState, look: CarLook): void {
     const { sunX, sunY } = WORLD;
@@ -83,6 +76,9 @@ export class CarPicture {
 
     ctx.save();
     ctx.rotate(car.heading);
+    if (car.boost > 0) {
+      drawFlames(ctx, this.tail, car.boost);
+    }
     drawWheels(ctx, look.steer);
     ctx.restore();
 
@@ -92,7 +88,7 @@ export class CarPicture {
     this.drawPart(ctx, this.body, car.heading, 0, 0);
 
     ctx.rotate(car.heading);
-    drawTailLights(ctx, look);
+    drawTailLights(ctx, this.tail, look);
     ctx.translate(dive, lean);
     drawPicture(ctx, this.cabin);
     // The wing is the highest part, so it leans the most.
@@ -130,12 +126,17 @@ function drawPicture(ctx: CanvasRenderingContext2D, picture: HTMLCanvasElement):
   ctx.drawImage(picture, -PICTURE_LENGTH / 2, -PICTURE_WIDTH / 2, PICTURE_LENGTH, PICTURE_WIDTH);
 }
 
+function tailOf(style: CarStyle): number {
+  return style.outline[style.outline.length - 1][0];
+}
+
 /** Draws a smooth closed line around the whole car. */
-function traceOutline(ctx: CanvasRenderingContext2D): void {
-  const leftHalf = OUTLINE.slice(1, -1)
+function traceOutline(ctx: CanvasRenderingContext2D, { outline }: CarStyle): void {
+  const leftHalf = outline
+    .slice(1, -1)
     .reverse()
     .map(([x, y]) => [x, -y]);
-  const points = [...OUTLINE, ...leftHalf];
+  const points = [...outline, ...leftHalf];
 
   // Each curve ends halfway to the next point, which rounds every corner.
   ctx.beginPath();
@@ -146,47 +147,50 @@ function traceOutline(ctx: CanvasRenderingContext2D): void {
   ctx.closePath();
 }
 
-function fillOutline(ctx: CanvasRenderingContext2D, colour: string): void {
+function fillOutline(ctx: CanvasRenderingContext2D, style: CarStyle, colour: string): void {
   ctx.fillStyle = colour;
-  traceOutline(ctx);
+  traceOutline(ctx, style);
   ctx.fill();
 }
 
 /** Paints the lower body: everything except the wheels, cabin and wing. */
-function paintBody(ctx: CanvasRenderingContext2D): void {
+function paintBody(ctx: CanvasRenderingContext2D, style: CarStyle): void {
+  const nose = style.outline[0][0];
+  const tail = tailOf(style);
+
   // The black front lip sticks out under the nose.
   ctx.fillStyle = CARBON;
-  fillShape(ctx, 1.9, -0.98, 0.56, 1.96, 0.24);
+  fillShape(ctx, nose - 0.46, -style.lipReach, 0.56, style.lipReach * 2, 0.24);
   // Two exhaust pipes at the back.
   for (const y of [-0.42, 0.24]) {
-    fillShape(ctx, -2.44, y, 0.3, 0.18, 0.06);
+    fillShape(ctx, tail - 0.16, y, 0.3, 0.18, 0.06);
   }
 
-  fillOutline(ctx, PALETTE.car);
+  fillOutline(ctx, style, style.body);
 
   // Everything until restore stays inside the outline.
   ctx.save();
-  traceOutline(ctx);
+  traceOutline(ctx, style);
   ctx.clip();
 
   // The sides curve down, so they get darker towards the edge.
+  // The last two digits of these colours say how solid they are: 8c is about half.
   const sides = ctx.createLinearGradient(0, -1.17, 0, 1.17);
-  sides.addColorStop(0, "rgba(120, 30, 10, 0.55)");
-  sides.addColorStop(0.22, "rgba(120, 30, 10, 0)");
-  sides.addColorStop(0.78, "rgba(120, 30, 10, 0)");
-  sides.addColorStop(1, "rgba(120, 30, 10, 0.55)");
+  sides.addColorStop(0, `${style.shade}8c`);
+  sides.addColorStop(0.22, `${style.shade}00`);
+  sides.addColorStop(0.78, `${style.shade}00`);
+  sides.addColorStop(1, `${style.shade}8c`);
   ctx.fillStyle = sides;
-  ctx.fillRect(-2.4, -1.2, 4.9, 2.4);
+  ctx.fillRect(-3, -1.3, 6, 2.6);
 
-  // Off-centre racing stripes, one wide and one thin.
-  ctx.fillStyle = PALETTE.cream;
-  ctx.fillRect(-2.4, -0.52, 4.9, 0.42);
-  ctx.fillStyle = PALETTE.dark;
-  ctx.fillRect(-2.4, -0.02, 4.9, 0.12);
+  for (const { y, width, colour } of style.stripes) {
+    ctx.fillStyle = colour;
+    ctx.fillRect(-3, y, 6, width);
+  }
 
   // Black tail panel.
   ctx.fillStyle = CARBON;
-  ctx.fillRect(-2.4, -1.2, 0.26, 2.4);
+  ctx.fillRect(tail - 0.12, -1.3, 0.26, 2.6);
   ctx.restore();
 
   // Air vents in the bonnet and slats behind the rear window.
@@ -194,23 +198,26 @@ function paintBody(ctx: CanvasRenderingContext2D): void {
   for (const side of [-1, 1]) {
     fillSlanted(ctx, 1.12, side * 0.42, 0.5, side * 0.2);
   }
-  for (const x of [-1.42, -1.62, -1.82]) {
+  for (const x of [tail + 0.86, tail + 0.66, tail + 0.46]) {
     fillShape(ctx, x, -0.5, 0.09, 1, 0.04);
   }
 
   // Slim headlights that follow the front corners.
   ctx.fillStyle = CARBON;
   for (const side of [-1, 1]) {
-    fillSlanted(ctx, 1.82, side * 0.86, 0.46, side * -0.3);
+    fillSlanted(ctx, style.headlight.x, side * style.headlight.y, 0.46, side * -0.3);
   }
   ctx.fillStyle = HEADLIGHT;
   for (const side of [-1, 1]) {
-    fillSlanted(ctx, 1.9, side * 0.8, 0.34, side * -0.2);
+    fillSlanted(ctx, style.headlight.x + 0.08, side * (style.headlight.y - 0.06), 0.34, side * -0.2);
   }
 }
 
 /** Paints the windows and the roof with the ghost badge. */
-function paintCabin(ctx: CanvasRenderingContext2D): void {
+function paintCabin(ctx: CanvasRenderingContext2D, { body, bodyDark, cabin }: CarStyle): void {
+  ctx.translate(cabin.move, 0);
+  ctx.scale(cabin.length, cabin.width);
+
   // A dark copy underneath looks like the cabin's own shadow on the body.
   ctx.fillStyle = "rgba(60, 14, 6, 0.4)";
   fillShape(ctx, -1.36, -0.82, 2.22, 1.64, 0.5);
@@ -232,9 +239,9 @@ function paintCabin(ctx: CanvasRenderingContext2D): void {
   ctx.fill();
   ctx.restore();
 
-  ctx.fillStyle = BODY_DARK;
+  ctx.fillStyle = bodyDark;
   fillShape(ctx, -0.98, -0.62, 1.24, 1.24, 0.26);
-  ctx.fillStyle = PALETTE.car;
+  ctx.fillStyle = body;
   fillShape(ctx, -0.94, -0.58, 1.16, 1.16, 0.24);
 
   // Round badge with a ghost that looks forwards.
@@ -267,17 +274,48 @@ function paintGhost(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   ctx.restore();
 }
 
-/** Paints the big rear wing with its two end plates. */
-function paintWing(ctx: CanvasRenderingContext2D): void {
+function paintWing(ctx: CanvasRenderingContext2D, { wing, bodyDark, bodyLight }: CarStyle): void {
+  if (wing.kind === "fin") {
+    // A thin fin from the cabin to the tail, with its own small shadow.
+    ctx.fillStyle = "rgba(20, 10, 10, 0.35)";
+    fillShape(ctx, -2.7, 0, 1.5, 0.2, 0.08);
+    ctx.fillStyle = bodyDark;
+    fillShape(ctx, -2.8, -0.08, 1.6, 0.16, 0.08);
+    ctx.fillStyle = bodyLight;
+    fillShape(ctx, -2.76, -0.08, 1.5, 0.06, 0.03);
+    return;
+  }
+
+  // A big wing with an end plate on each side.
+  const { x, reach } = wing;
   ctx.fillStyle = "rgba(20, 10, 10, 0.35)";
-  fillShape(ctx, -2.3, -1.12, 0.56, 2.24, 0.08);
+  fillShape(ctx, x + 0.12, 0.02 - reach, 0.56, reach * 2 - 0.04, 0.08);
   ctx.fillStyle = PALETTE.dark;
-  fillShape(ctx, -2.42, -1.14, 0.5, 2.28, 0.08);
+  fillShape(ctx, x, -reach, 0.5, reach * 2, 0.08);
   ctx.fillStyle = "#2f5f6b";
-  fillShape(ctx, -2.06, -1.06, 0.1, 2.12, 0.04);
+  fillShape(ctx, x + 0.36, 0.08 - reach, 0.1, reach * 2 - 0.16, 0.04);
   ctx.fillStyle = PALETTE.cream;
-  for (const y of [-1.2, 1.08]) {
-    fillShape(ctx, -2.48, y, 0.66, 0.12, 0.04);
+  for (const y of [-reach - 0.06, reach - 0.06]) {
+    fillShape(ctx, x - 0.06, y, 0.66, 0.12, 0.04);
+  }
+}
+
+/** Two blue flames from the exhaust. They get shorter when the boost fades. */
+function drawFlames(ctx: CanvasRenderingContext2D, tail: number, stepsLeft: number): void {
+  // stepsLeft changes all the time, so this wave makes the flames flicker.
+  const length = (1.9 + Math.sin(stepsLeft * 2.3) * 0.4) * boostPower(stepsLeft);
+  for (const y of [-0.33, 0.33]) {
+    for (const [colour, size] of [
+      [PALETTE.boost, 1],
+      ["#ffffff", 0.55],
+    ] as const) {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.moveTo(tail, y - 0.24 * size);
+      ctx.quadraticCurveTo(tail - length * 0.5 * size, y - 0.24 * size, tail - 0.1 - length * size, y);
+      ctx.quadraticCurveTo(tail - length * 0.5 * size, y + 0.24 * size, tail, y + 0.24 * size);
+      ctx.fill();
+    }
   }
 }
 
@@ -300,18 +338,18 @@ function drawWheel(ctx: CanvasRenderingContext2D, x: number, y: number, angle: n
   ctx.restore();
 }
 
-function drawTailLights(ctx: CanvasRenderingContext2D, { braking, lightsOn }: CarLook): void {
+function drawTailLights(ctx: CanvasRenderingContext2D, tail: number, { braking, lightsOn }: CarLook): void {
   if (braking && lightsOn) {
     // A red glow on the road behind the car.
-    const glow = ctx.createRadialGradient(-2.5, 0, 0.2, -2.5, 0, 2);
+    const glow = ctx.createRadialGradient(tail - 0.22, 0, 0.2, tail - 0.22, 0, 2);
     glow.addColorStop(0, "rgba(255, 59, 48, 0.55)");
     glow.addColorStop(1, "rgba(255, 59, 48, 0)");
     ctx.fillStyle = glow;
-    ctx.fillRect(-4.5, -2, 2.2, 4);
+    ctx.fillRect(tail - 2.22, -2, 2.2, 4);
   }
   ctx.fillStyle = braking ? BRAKE_LIGHT : TAIL_LIGHT;
-  fillShape(ctx, -2.52, -0.98, 0.18, 0.5, 0.05);
-  fillShape(ctx, -2.52, 0.48, 0.18, 0.5, 0.05);
+  fillShape(ctx, tail - 0.24, -0.98, 0.18, 0.5, 0.05);
+  fillShape(ctx, tail - 0.24, 0.48, 0.18, 0.5, 0.05);
 }
 
 function fillShape(

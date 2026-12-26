@@ -3,6 +3,7 @@ import { LAP_RULES_VERSION, SCREEN } from "../src/config";
 import { formatGap, formatTime, LapBoard } from "../src/game/lapBoard";
 import { loadBestLap, saveBestLap } from "../src/game/storage";
 
+const TRACK_A = { id: "a", checkpoints: [1, 2] };
 const BEST = { time: 30_000, splits: [10_000, 20_000] };
 
 describe("LapBoard", () => {
@@ -58,10 +59,21 @@ describe("saving the best lap", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("loads what was saved, separately for each track", () => {
-    saveBestLap("a", BEST);
-    expect(loadBestLap("a", 2)).toEqual(BEST);
-    expect(loadBestLap("b", 2)).toBeNull();
+  it("loads what was saved, separately for each track and car", () => {
+    saveBestLap(TRACK_A, "ember", BEST);
+    expect(loadBestLap(TRACK_A, "ember")).toEqual(BEST);
+    expect(loadBestLap(TRACK_A, "needle")).toBeNull();
+    expect(loadBestLap({ ...TRACK_A, id: "b" }, "ember")).toBeNull();
+  });
+
+  it("still loads a lap that was saved before there were other cars", () => {
+    saved.set("ghost-lap:best:a", JSON.stringify({ version: LAP_RULES_VERSION, ...BEST }));
+    expect(loadBestLap(TRACK_A, "ember")).toEqual(BEST);
+  });
+
+  it("ignores laps from an older layout of the track", () => {
+    saveBestLap(TRACK_A, "ember", BEST);
+    expect(loadBestLap({ ...TRACK_A, layout: 2 }, "ember")).toBeNull();
   });
 
   it.each([
@@ -74,11 +86,11 @@ describe("saving the best lap", () => {
     JSON.stringify({ version: LAP_RULES_VERSION, time: 5, splits: [1] }),
     JSON.stringify({ version: LAP_RULES_VERSION + 1, time: 5, splits: [1, 2] }),
   ])("ignores unusable data: %s", (text) => {
-    saveBestLap("a", BEST);
+    saveBestLap(TRACK_A, "ember", BEST);
     for (const key of saved.keys()) {
       saved.set(key, text);
     }
-    expect(loadBestLap("a", 2)).toBeNull();
+    expect(loadBestLap(TRACK_A, "ember")).toBeNull();
   });
 
   it("does not crash when storage is blocked", () => {
@@ -86,7 +98,7 @@ describe("saving the best lap", () => {
       throw new Error("blocked");
     };
     vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
-    expect(loadBestLap("a", 2)).toBeNull();
-    expect(() => saveBestLap("a", BEST)).not.toThrow();
+    expect(loadBestLap(TRACK_A, "ember")).toBeNull();
+    expect(() => saveBestLap(TRACK_A, "ember", BEST)).not.toThrow();
   });
 });

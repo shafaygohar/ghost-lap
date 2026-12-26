@@ -8,6 +8,7 @@ export const STEP_TIME = 1 / STEPS_PER_SECOND;
 /** Longest time one screen frame may count for. Stops a huge jump after a pause. */
 export const MAX_FRAME_TIME = 0.25;
 
+/** How the first car drives. The other cars start from these numbers and change some. */
 export const DRIVING = {
   /** Fastest forward speed, in m/s. 40 is 144 km/h. */
   topSpeed: 40,
@@ -44,6 +45,48 @@ export const DRIVING = {
   grassDrag: 36,
   /** Grip on grass. Lower makes the grass more slippery. */
   grassGrip: 0.06,
+};
+
+/** Every car has its own set of these numbers. */
+export type Driving = typeof DRIVING;
+
+/** Built for straights: a much higher top speed, but it turns badly when fast. Brake before corners. */
+export const NEEDLE_DRIVING: Driving = {
+  ...DRIVING,
+  topSpeed: 48,
+  acceleration: 18,
+  brakeStrength: 40,
+  turnRate: 2.6,
+  steeringLostAtTopSpeed: 0.74,
+  grip: 0.16,
+};
+
+/** Built for corners: turns hard and grips well at any speed. Also a bit faster than the first car. */
+export const GECKO_DRIVING: Driving = {
+  ...DRIVING,
+  topSpeed: 45,
+  acceleration: 20,
+  brakeStrength: 42,
+  turnRate: 3.5,
+  steeringLostAtTopSpeed: 0.28,
+  grip: 0.25,
+  handbrakeGrip: 0.05,
+  gripRecovery: 0.35,
+};
+
+export const BOOST = {
+  /** How long a boost lasts, in seconds. The last part of it fades out. */
+  time: 1.5,
+  fadeTime: 0.4,
+  /** Extra top speed during a boost, in m/s. 10 is 36 km/h. */
+  extraSpeed: 10,
+  /** Extra speed gained per second. Together with a car's own, it must stay below grassDrag. */
+  extraAcceleration: 14,
+  /** Size of a boost pad on the road. */
+  padLength: 8,
+  padWidth: 3.6,
+  /** How far beside the pad the middle of the car still counts. About half a car. */
+  padMargin: 0.8,
 };
 
 export const TRACK = {

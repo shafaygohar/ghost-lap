@@ -52,4 +52,11 @@ export const DOCKS_TRACK: TrackData = {
     { x: 0, y: 25 },
   ],
   checkpoints: [4, 7, 10, 14, 17, 22, 25, 30, 34],
+  // Only on long straights.
+  boostPads: [
+    { at: 0.5, right: -2.8 },
+    { at: 19.9, right: 2.8 },
+    { at: 21.5, right: -2.8 },
+  ],
+  layout: 2,
 };

@@ -9,6 +9,7 @@ export const PALETTE = {
   panel: "rgba(18, 48, 58, 0.86)",
   car: "#ff6b35",
   nextCheckpoint: "#ffd23f",
+  boost: "#3fe3f0",
   good: "#8fe388",
   bad: "#ff9a7a",
 };

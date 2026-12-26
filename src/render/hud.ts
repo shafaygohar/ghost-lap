@@ -1,4 +1,3 @@
-import { DRIVING } from "../config";
 import { formatTime, type LapBoard } from "../game/lapBoard";
 import { cos, sin } from "../simulation/trig";
 import type { CarState } from "../simulation/types";
@@ -20,6 +19,7 @@ export function sidewaysSpeed(car: CarState): number {
 export function drawSpeed(
   ctx: CanvasRenderingContext2D,
   car: CarState,
+  topSpeed: number,
   screenWidth: number,
   screenHeight: number,
 ): void {
@@ -35,10 +35,10 @@ export function drawSpeed(
   ctx.font = `18px ${FONT}`;
   ctx.fillText("km/h", right, bottom - 22);
 
-  const part = Math.min(totalSpeed(car) / DRIVING.topSpeed, 1);
+  const part = Math.min(totalSpeed(car) / topSpeed, 1);
   ctx.fillStyle = "rgba(247, 234, 208, 0.2)";
   ctx.fillRect(right - barWidth, bottom - 8, barWidth, 8);
-  ctx.fillStyle = PALETTE.car;
+  ctx.fillStyle = car.boost > 0 ? PALETTE.boost : PALETTE.car;
   ctx.fillRect(right - barWidth, bottom - 8, barWidth * part, 8);
 }
 

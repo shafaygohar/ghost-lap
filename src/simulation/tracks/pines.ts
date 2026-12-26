@@ -49,4 +49,9 @@ export const PINES_TRACK: TrackData = {
     { x: 0, y: 25 },
   ],
   checkpoints: [4, 7, 10, 13, 16, 19, 22, 24, 27, 30, 32],
+  // Only on long straights.
+  boostPads: [
+    { at: 0.5, right: 2.8 },
+  ],
+  layout: 2,
 };

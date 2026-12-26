@@ -44,4 +44,10 @@ export const CANYON_TRACK: TrackData = {
     { x: 0, y: 25 },
   ],
   checkpoints: [4, 7, 10, 13, 16, 19, 22, 25, 27],
+  // Only on long straights.
+  boostPads: [
+    { at: 0.45, right: 3 },
+    { at: 23.3, right: 2.8 },
+  ],
+  layout: 2,
 };
