@@ -1,12 +1,6 @@
 import { VIEW } from "../config";
-import type { CarState } from "../simulation/types";
+import type { CarState, Point } from "../simulation/types";
 import { lerp } from "./interpolate";
-
-/** A place in the world, in metres. */
-export interface Point {
-  x: number;
-  y: number;
-}
 
 /**
  * How far ahead of the car the camera wants to look, in metres.

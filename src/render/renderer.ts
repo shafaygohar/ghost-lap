@@ -1,24 +1,47 @@
 import { VIEW } from "../config";
-import type { CarState } from "../simulation/types";
-import type { Point } from "./camera";
+import type { LapBoard } from "../game/lapBoard";
+import type { Track } from "../simulation/track";
+import type { CarState, Point } from "../simulation/types";
 import { drawCar } from "./car";
 import { drawGrid } from "./grid";
-import { drawDebugPanel, drawSpeed } from "./hud";
+import { drawDebugPanel, drawLapTimes, drawSpeed } from "./hud";
+import { buildMinimapRoad, drawMinimap } from "./minimap";
+import { buildRoadPieces, drawRoad, type RoadPiece } from "./road";
+import type { SkidMarks } from "./skidMarks";
 
-const ASPHALT_COLOUR = "#23262b";
+const GRASS_COLOUR = "#35512f";
+
+/** Everything the renderer needs for one frame. */
+export interface Scene {
+  car: CarState;
+  /** The point shown in the middle of the screen. */
+  centre: Point;
+  skidMarks: SkidMarks;
+  board: LapBoard;
+  /** Time of the lap being driven, in milliseconds. */
+  currentTime: number;
+  /** Frames per second, or null to hide the debug panel. */
+  fps: number | null;
+}
 
 /** Owns the canvas: keeps its size correct and draws each frame. */
 export class Renderer {
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
+  private readonly track: Track;
+  private readonly roadPieces: RoadPiece[];
+  private readonly minimapRoad: Path2D;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, track: Track) {
     const ctx = canvas.getContext("2d");
     if (ctx === null) {
       throw new Error("This browser does not support the 2D canvas");
     }
     this.canvas = canvas;
     this.ctx = ctx;
+    this.track = track;
+    this.roadPieces = buildRoadPieces(track);
+    this.minimapRoad = buildMinimapRoad(track);
     this.resize();
   }
 
@@ -29,14 +52,12 @@ export class Renderer {
     this.canvas.height = Math.round(window.innerHeight * pixelRatio);
   }
 
-  /**
-   * Draws one frame. The centre is the point shown in the middle of the screen.
-   * If fps is null, the debug panel is hidden.
-   */
-  draw(car: CarState, centre: Point, fps: number | null): void {
-    const { ctx, canvas } = this;
+  /** Draws one frame, from the ground up: later things cover earlier ones. */
+  draw(scene: Scene): void {
+    const { ctx, canvas, track } = this;
+    const { car, centre } = scene;
 
-    ctx.fillStyle = ASPHALT_COLOUR;
+    ctx.fillStyle = GRASS_COLOUR;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // From here until restore, we draw in metres instead of pixels,
@@ -49,12 +70,15 @@ export class Renderer {
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.scale(scale, scale);
     ctx.translate(-centre.x, -centre.y);
-    drawGrid(ctx, {
+    const view = {
       left: centre.x - halfWidth,
       top: centre.y - halfHeight,
       right: centre.x + halfWidth,
       bottom: centre.y + halfHeight,
-    });
+    };
+    drawGrid(ctx, view);
+    drawRoad(ctx, track, this.roadPieces, view);
+    scene.skidMarks.draw(ctx, view);
     drawCar(ctx, car);
     ctx.restore();
 
@@ -62,8 +86,10 @@ export class Renderer {
     ctx.save();
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
     drawSpeed(ctx, car, window.innerWidth, window.innerHeight);
-    if (fps !== null) {
-      drawDebugPanel(ctx, car, fps);
+    drawLapTimes(ctx, scene.board, scene.currentTime, window.innerWidth);
+    drawMinimap(ctx, track, this.minimapRoad, car, window.innerWidth);
+    if (scene.fps !== null) {
+      drawDebugPanel(ctx, car, scene.fps);
     }
     ctx.restore();
   }

@@ -1,26 +1,34 @@
 import { FixedStepper } from "./game/fixedStepper";
+import { LapBoard } from "./game/lapBoard";
+import { loadBestLap, saveBestLap } from "./game/storage";
 import { Keyboard } from "./input/keyboard";
 import { Camera } from "./render/camera";
 import { FpsCounter } from "./render/fps";
 import { interpolate } from "./render/interpolate";
 import { Renderer } from "./render/renderer";
-import { step } from "./simulation/step";
-import { START_STATE } from "./simulation/types";
+import { SkidMarks } from "./render/skidMarks";
+import { lapTime } from "./simulation/lap";
+import { startRace, stepRace } from "./simulation/race";
+import { buildTrack } from "./simulation/track";
+import { FIRST_TRACK } from "./simulation/tracks/firstTrack";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 if (canvas === null) {
   throw new Error("Canvas #game is missing from index.html");
 }
 
-const renderer = new Renderer(canvas);
+const track = buildTrack(FIRST_TRACK);
+const renderer = new Renderer(canvas, track);
 const camera = new Camera();
 const keyboard = new Keyboard();
 const stepper = new FixedStepper();
 const fpsCounter = new FpsCounter();
+const skidMarks = new SkidMarks();
+const board = new LapBoard(loadBestLap(track.id, track.checkpoints.length));
 
-// We keep the last two states, so we can draw the car between them.
-let previousState = START_STATE;
-let currentState = START_STATE;
+// We keep the last two car states, so we can draw the car between them.
+let race = startRace(track);
+let previousCar = race.car;
 let lastFrameTime = performance.now();
 let debugVisible = false;
 
@@ -33,9 +41,11 @@ function frame(now: number): void {
   lastFrameTime = now;
 
   if (keyboard.takeReset()) {
-    previousState = START_STATE;
-    currentState = START_STATE;
+    race = startRace(track);
+    previousCar = race.car;
     camera.reset();
+    board.clearNotice();
+    skidMarks.endSlide();
   }
 
   if (keyboard.takeDebugToggle()) {
@@ -45,14 +55,31 @@ function frame(now: number): void {
   const input = keyboard.readInput();
   const steps = stepper.addFrame(frameTime);
   for (let i = 0; i < steps; i++) {
-    previousState = currentState;
-    currentState = step(currentState, input);
+    previousCar = race.car;
+    const result = stepRace(race, input, track);
+    race = result.race;
+    skidMarks.addStep(previousCar, race.car);
+
+    if (result.event !== null) {
+      const isNewBest = board.handle(result.event);
+      if (isNewBest && board.best !== null) {
+        saveBestLap(track.id, board.best);
+      }
+    }
   }
 
-  const visibleState = interpolate(previousState, currentState, stepper.progress);
-  const centre = camera.follow(visibleState, frameTime);
+  board.update(frameTime);
+  const visibleCar = interpolate(previousCar, race.car, stepper.progress);
+  const centre = camera.follow(visibleCar, frameTime);
   const fps = fpsCounter.addFrame(frameTime);
-  renderer.draw(visibleState, centre, debugVisible ? fps : null);
+  renderer.draw({
+    car: visibleCar,
+    centre,
+    skidMarks,
+    board,
+    currentTime: race.lap.running ? lapTime(race.lap, 1) : 0,
+    fps: debugVisible ? fps : null,
+  });
   requestAnimationFrame(frame);
 }
 
