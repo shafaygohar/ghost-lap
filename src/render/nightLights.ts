@@ -1,4 +1,4 @@
-import { NIGHT } from "../config";
+import { GHOST, NIGHT } from "../config";
 import { boostPower } from "../simulation/boost";
 import type { Gate, Track } from "../simulation/track";
 import type { CarState, Point } from "../simulation/types";
@@ -47,6 +47,7 @@ export class NightLights {
     view: ViewArea,
     car: CarState,
     look: CarLook,
+    ghost: Point | null,
     nextGate: Gate | undefined,
   ): void {
     const radius = NIGHT.lampRadius;
@@ -55,7 +56,7 @@ export class NightLights {
         x > view.left - radius && x < view.right + radius && y > view.top - radius && y < view.bottom + radius,
     );
 
-    this.paintSheet(ctx, view, car, look, lamps, nextGate);
+    this.paintSheet(ctx, view, car, look, ghost, lamps, nextGate);
     ctx.drawImage(this.sheet.canvas, view.left, view.top, view.right - view.left, view.bottom - view.top);
 
     // "lighter" adds colours together, like real light does.
@@ -98,6 +99,7 @@ export class NightLights {
     view: ViewArea,
     car: CarState,
     look: CarLook,
+    ghost: Point | null,
     lamps: Lamp[],
     nextGate: Gate | undefined,
   ): void {
@@ -127,6 +129,9 @@ export class NightLights {
     }
     for (const pad of this.boostPads) {
       drawGlow(sheet, this.hole, pad.x, pad.y, 11);
+    }
+    if (ghost !== null) {
+      drawGlow(sheet, this.hole, ghost.x, ghost.y, GHOST.lightRadius);
     }
     drawGlow(sheet, this.hole, car.x, car.y, 8);
     if (look.lightsOn) {

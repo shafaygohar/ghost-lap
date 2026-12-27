@@ -1,4 +1,4 @@
-import { formatTime, type LapBoard } from "../game/lapBoard";
+import { formatGap, formatTime, type LapBoard, type Notice } from "../game/lapBoard";
 import { cos, sin } from "../simulation/trig";
 import type { CarState } from "../simulation/types";
 import { FONT, PALETTE } from "./palette";
@@ -42,7 +42,7 @@ export function drawSpeed(
   ctx.fillRect(right - barWidth, bottom - 8, barWidth * part, 8);
 }
 
-/** Draws the lap times at the top, and the newest message below them. */
+/** Draws the lap times at the top. */
 export function drawLapTimes(
   ctx: CanvasRenderingContext2D,
   board: LapBoard,
@@ -59,18 +59,30 @@ export function drawLapTimes(
   ctx.fillText(formatTime(currentTime), middle, 48);
   drawSmallTime(ctx, "Last", board.last, middle - 124);
   drawSmallTime(ctx, "Best", board.best?.time ?? null, middle + 124);
+}
 
-  if (board.notice !== null) {
-    ctx.font = `bold 34px ${FONT}`;
-    const width = ctx.measureText(board.notice.text).width + 40;
-    // The message is a bright sign with dark letters, so it is seen at a glance.
-    ctx.fillStyle = board.notice.mood === "good" ? PALETTE.good : PALETTE.bad;
-    ctx.beginPath();
-    ctx.roundRect(middle - width / 2, 84, width, 50, 6);
-    ctx.fill();
-    ctx.fillStyle = PALETTE.dark;
-    ctx.fillText(board.notice.text, middle, 121);
-  }
+/** Draws the newest message as a bright sign with dark letters, so it is seen at a glance. */
+export function drawNotice(ctx: CanvasRenderingContext2D, notice: Notice, screenWidth: number, top: number): void {
+  const middle = screenWidth / 2;
+  ctx.textAlign = "center";
+  ctx.font = `bold 34px ${FONT}`;
+  const width = ctx.measureText(notice.text).width + 40;
+  ctx.fillStyle = notice.mood === "good" ? PALETTE.good : PALETTE.bad;
+  ctx.beginPath();
+  ctx.roundRect(middle - width / 2, top, width, 50, 6);
+  ctx.fill();
+  ctx.fillStyle = PALETTE.dark;
+  ctx.fillText(notice.text, middle, top + 37);
+}
+
+/** Draws how far the player is behind the ghost: green if ahead, red if behind. */
+export function drawGap(ctx: CanvasRenderingContext2D, gap: number, screenWidth: number): void {
+  const middle = screenWidth / 2;
+  fillPanel(ctx, middle - 66, 80, 132, 44);
+  ctx.textAlign = "center";
+  ctx.font = `bold 30px ${FONT}`;
+  ctx.fillStyle = gap <= 0 ? PALETTE.good : PALETTE.bad;
+  ctx.fillText(formatGap(gap, 2), middle, 113);
 }
 
 function drawSmallTime(ctx: CanvasRenderingContext2D, label: string, time: number | null, x: number): void {

@@ -199,3 +199,28 @@ All sounds are made in code with Web Audio, so there are no sound files and the 
 - **Theme song.** `song.ts` is the song as data, and `music.ts` plays it. Notes are planned 0.2 s ahead, so a slow frame cannot make them late.
 - **Browser rule.** A page may not make sound before the first key press or click, so the song starts then.
 - M turns the sound on and off. Leaving the tab pauses it.
+
+## Milestone 3: ghosts
+
+You race a see-through replay of a best lap. Only the keys of every step are saved, not positions. The simulation is repeatable, so the same keys always give the same drive.
+
+**Recording.** The five keys are packed into one number from 0 to 31, one bit per key. Run-length encoding stores repeats as pairs: `1 1 1 1 1 5 5 5` becomes `[1, 5, 5, 3]`. The recording starts at the last restart, not at the start of the lap, so a server can later replay the whole run from a known start. After 30 minutes without a restart it stops, and laps are saved without a ghost.
+
+**Replay.** `Ghost` is a second `stepRace` simulation. It never touches the player's race. When Drive is pressed, the saved run is replayed once. If the result is not exactly the saved lap time, the data was changed and the ghost is not used.
+
+**Timing.** Both cars cross the start line somewhere inside a step. The ghost adds its own `startPart`, so both laps start at the same moment. Before that the ghost waits at the line. It starts again whenever the player crosses the line, and disappears after its lap.
+
+**Live gap.** `TrackProgress` finds the closest place on the centre line, only near the last place, so it cannot jump to a road close by. Checkpoints correct it after a shortcut. The gap is the player's lap time minus the ghost's time at the same place, found with a binary search.
+
+**New best.** `LapWatcher` keeps the keys and places of the lap being driven, so the new ghost is ready at once without a replay.
+
+**Saving.** Time, recording and versions are one entry in storage, so they always belong together. The physics version is `LAP_RULES_VERSION` with the car's `version`, and the track version is `layout`. A test with known lap times fails if the driving changes, as a reminder to raise the version.
+
+| Saved data | Best time | Ghost |
+|---|---|---|
+| Everything fits | counts | plays |
+| No recording (from before ghosts) | counts | "no ghost yet" |
+| Older physics or track version | does not count | not played, and the game says so |
+| Damaged recording | counts | not played, and the game says so |
+
+**Still open:** the game is not online yet. That is its own later step.

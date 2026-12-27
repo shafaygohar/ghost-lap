@@ -7,7 +7,7 @@
   padding: 24px 28px 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
   overflow-y: auto;
   background: rgba(18, 48, 58, 0.94);
   color: #f7ead0;
@@ -52,12 +52,14 @@
 }
 
 #menu .track:hover,
-#menu .car:hover {
+#menu .car:hover,
+#menu .ghost:enabled:hover {
   border-color: rgba(247, 234, 208, 0.5);
 }
 
 #menu .track[aria-pressed="true"],
-#menu .car[aria-pressed="true"] {
+#menu .car[aria-pressed="true"],
+#menu .ghost[aria-pressed="true"] {
   color: #12303a;
   background: #f7ead0;
   border-color: #f7ead0;
@@ -122,6 +124,30 @@
   background: linear-gradient(to right, currentColor var(--amount), rgba(130, 150, 150, 0.4) var(--amount));
 }
 
+#menu .ghosts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px 6px;
+  font-size: 14px;
+}
+
+#menu .ghosts span {
+  grid-column: 1 / 4;
+}
+
+#menu .ghost {
+  padding: 5px 2px;
+  font-size: 13px;
+  background: transparent;
+  border: 2px solid rgba(247, 234, 208, 0.16);
+  border-radius: 8px;
+}
+
+#menu .ghost:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 #menu .drive {
   padding: 11px;
   font-size: 23px;
@@ -143,8 +169,8 @@
 
 #menu .keys {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 3px 16px;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: 3px 14px;
   margin: 0;
   font-size: 14px;
 }

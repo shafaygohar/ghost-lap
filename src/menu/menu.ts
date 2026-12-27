@@ -2,7 +2,7 @@ import type { Car } from "../cars";
 import type { Driving } from "../config";
 import type { Course } from "../courses";
 import { formatTime } from "../game/lapBoard";
-import { loadBestLap } from "../game/storage";
+import { loadLap, type SavedLap } from "../game/storage";
 import { CarPicture } from "../render/car";
 import { makeCanvas } from "../render/paint";
 import { toKmh } from "../render/units";
@@ -14,7 +14,9 @@ import { START_STATE } from "../simulation/types";
 interface MenuActions {
   selectTrack: (index: number) => void;
   selectCar: (index: number) => void;
-  drive: () => void;
+  selectGhost: () => void;
+  /** Rival is the car whose ghost to race. */
+  drive: (rival: number) => void;
 }
 
 /** The menu for choosing a track and a car. It is made of normal HTML, so buttons and focus work by themselves. */
@@ -25,8 +27,11 @@ export class Menu {
   private readonly actions: MenuActions;
   private readonly trackButtons: HTMLButtonElement[];
   private readonly carButtons: HTMLButtonElement[];
+  private readonly ghostButtons: HTMLButtonElement[];
   private track = 0;
   private car = 0;
+  /** The car whose ghost to race. */
+  private rival = 0;
 
   constructor(element: HTMLElement, courses: Course[], cars: Car[], actions: MenuActions) {
     this.element = element;
@@ -36,15 +41,18 @@ export class Menu {
 
     this.trackButtons = courses.map(makeTrackButton);
     this.carButtons = cars.map(makeCarButton);
+    this.ghostButtons = cars.map(makeGhostButton);
     this.trackButtons.forEach((button, index) => button.addEventListener("click", () => this.selectTrack(index)));
     this.carButtons.forEach((button, index) => button.addEventListener("click", () => this.selectCar(index)));
+    this.ghostButtons.forEach((button, index) => button.addEventListener("click", () => this.selectGhost(index)));
     for (const button of [...this.trackButtons, ...this.carButtons]) {
-      button.addEventListener("dblclick", () => actions.drive());
+      button.addEventListener("dblclick", () => actions.drive(this.rival));
     }
 
     element.querySelector(".tracks")!.append(...this.trackButtons);
     element.querySelector(".cars")!.append(...this.carButtons);
-    element.querySelector(".drive")!.addEventListener("click", () => actions.drive());
+    element.querySelector(".ghosts")!.append(...this.ghostButtons);
+    element.querySelector(".drive")!.addEventListener("click", () => actions.drive(this.rival));
     element.addEventListener("keydown", (event) => this.handleKey(event));
   }
 
@@ -54,7 +62,7 @@ export class Menu {
 
   open(): void {
     this.element.hidden = false;
-    this.showBestTimes();
+    this.showSavedLaps();
     this.markSelected();
     this.trackButtons[this.track].focus();
   }
@@ -67,6 +75,7 @@ export class Menu {
     if (index !== this.track) {
       this.track = index;
       this.actions.selectTrack(index);
+      this.showSavedLaps();
     }
     this.markSelected();
     this.trackButtons[index].focus();
@@ -76,13 +85,32 @@ export class Menu {
     if (index !== this.car) {
       this.car = index;
       this.actions.selectCar(index);
-      this.showBestTimes();
+      // The own ghost is the normal choice, so every car starts with that.
+      this.rival = index;
+      this.showSavedLaps();
     }
     this.markSelected();
     this.carButtons[index].focus();
   }
 
-  /** Up and down choose a track, left and right choose a car, Enter drives. */
+  private selectGhost(index: number): void {
+    if (index !== this.rival) {
+      this.rival = index;
+      this.actions.selectGhost();
+    }
+    this.markSelected();
+  }
+
+  /** Goes to the next car that has a ghost on this track. */
+  private selectNextGhost(): void {
+    let next = this.rival;
+    do {
+      next = (next + 1) % this.cars.length;
+    } while (this.ghostButtons[next].disabled);
+    this.selectGhost(next);
+  }
+
+  /** Up and down choose a track, left and right choose a car, G chooses a ghost, Enter drives. */
   private handleKey(event: KeyboardEvent): void {
     // The closed menu can keep the focus for a moment. Those keys belong to the car.
     if (!this.isOpen) {
@@ -99,8 +127,10 @@ export class Menu {
       this.selectCar((this.car + 1) % cars);
     } else if (event.code === "ArrowLeft" || event.code === "KeyA") {
       this.selectCar((this.car + cars - 1) % cars);
+    } else if (event.code === "KeyG") {
+      this.selectNextGhost();
     } else if (event.code === "Enter" && !event.repeat) {
-      this.actions.drive();
+      this.actions.drive(this.rival);
     } else {
       return;
     }
@@ -115,16 +145,51 @@ export class Menu {
     this.carButtons.forEach((button, index) => {
       button.setAttribute("aria-pressed", String(index === this.car));
     });
-  }
-
-  /** Shows the best laps of the chosen car. */
-  private showBestTimes(): void {
-    this.courses.forEach(({ data }, index) => {
-      const best = loadBestLap(data, this.cars[this.car]);
-      const text = best === null ? "No time yet" : `Best ${formatTime(best.time)}`;
-      this.trackButtons[index].querySelector(".best")!.textContent = text;
+    this.ghostButtons.forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(index === this.rival));
     });
   }
+
+  /** Shows the best laps of the chosen car, and the ghosts of all cars on the chosen track. */
+  private showSavedLaps(): void {
+    this.courses.forEach(({ data }, index) => {
+      const saved = loadLap(data, this.cars[this.car]);
+      this.trackButtons[index].querySelector(".best")!.textContent = describeLap(saved);
+    });
+
+    const { data } = this.courses[this.track];
+    const ghosts = this.cars.map((car) => loadLap(data, car));
+    ghosts.forEach(({ best, ghost }, index) => {
+      const button = this.ghostButtons[index];
+      const time = best !== null && ghost === "ready" ? formatTime(best.time) : "none yet";
+      button.textContent = `${this.cars[index].name} ${time}`;
+      // The own car can always be chosen, because its ghost appears after the first lap.
+      button.disabled = ghost !== "ready" && index !== this.car;
+    });
+    if (this.ghostButtons[this.rival].disabled) {
+      this.rival = this.car;
+    }
+  }
+}
+
+/** The text beside a track: the best time, and why there is no ghost. */
+function describeLap({ best, ghost }: SavedLap): string {
+  if (best === null) {
+    return ghost === "outdated" ? "Old time, outdated" : "No time yet";
+  }
+  const text = `Best ${formatTime(best.time)}`;
+  if (ghost === "ready") {
+    return text;
+  }
+  return ghost === "damaged" ? `${text}, ghost damaged` : `${text}, no ghost yet`;
+}
+
+/** Builds an empty button. The menu fills in the name and the time. */
+function makeGhostButton(): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ghost";
+  return button;
 }
 
 /** Builds one button: a small map, the name, day or night with the length, and the best time. */

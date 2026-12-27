@@ -10,6 +10,7 @@ export const PALETTE = {
   car: "#ff6b35",
   nextCheckpoint: "#ffd23f",
   boost: "#3fe3f0",
+  ghost: "#d6f0ff",
   good: "#8fe388",
   bad: "#ff9a7a",
 };

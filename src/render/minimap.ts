@@ -24,6 +24,7 @@ export function drawMinimap(
   track: Track,
   road: Path2D,
   car: Point,
+  ghost: Point | null,
   nextCheckpoint: number,
   screenWidth: number,
 ): void {
@@ -65,6 +66,10 @@ export function drawMinimap(
     const { x, y } = track.checkpoints[nextCheckpoint];
     drawDisc(ctx, x, y, 7 / scale, PALETTE.dark);
     drawDisc(ctx, x, y, 5 / scale, PALETTE.nextCheckpoint);
+  }
+  if (ghost !== null) {
+    drawDisc(ctx, ghost.x, ghost.y, 7 / scale, PALETTE.dark);
+    drawDisc(ctx, ghost.x, ghost.y, 5 / scale, PALETTE.ghost);
   }
   drawDisc(ctx, car.x, car.y, 8 / scale, PALETTE.dark);
   drawDisc(ctx, car.x, car.y, 6 / scale, PALETTE.car);

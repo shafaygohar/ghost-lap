@@ -19,6 +19,8 @@ export class LapBoard {
   best: BestLap | null;
   last: number | null = null;
   notice: Notice | null = null;
+  /** Off while a ghost is on the track, because the live gap already shows this. */
+  showCheckpointGaps = true;
   private noticeTimeLeft = 0;
 
   constructor(best: BestLap | null) {
@@ -27,7 +29,7 @@ export class LapBoard {
 
   /** Reacts to one event. Returns true if there is a new best lap to save. */
   handle(event: LapEvent): boolean {
-    if (event.type === "checkpoint" && this.best !== null) {
+    if (event.type === "checkpoint" && this.best !== null && this.showCheckpointGaps) {
       const gap = event.time - this.best.splits[event.index];
       this.show(formatGap(gap), gap <= 0);
     }
@@ -62,7 +64,8 @@ export class LapBoard {
     this.notice = null;
   }
 
-  private show(text: string, good: boolean): void {
+  /** Shows a message for a short time. */
+  show(text: string, good: boolean): void {
     this.notice = { text, mood: good ? "good" : "bad" };
     this.noticeTimeLeft = SCREEN.noticeTime;
   }
@@ -75,8 +78,8 @@ export function formatTime(milliseconds: number): string {
   return `${minutes}:${seconds.toFixed(3).padStart(6, "0")}`;
 }
 
-/** 320 milliseconds becomes "+0.320". Minus means faster than the best lap. */
-export function formatGap(milliseconds: number): string {
+/** 320 milliseconds becomes "+0.320". Minus means faster than the lap to beat. */
+export function formatGap(milliseconds: number, decimals = 3): string {
   const sign = milliseconds < 0 ? "-" : "+";
-  return sign + (Math.abs(milliseconds) / 1000).toFixed(3);
+  return sign + (Math.abs(milliseconds) / 1000).toFixed(decimals);
 }

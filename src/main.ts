@@ -17,7 +17,12 @@ if (canvas === null || menuElement === null) {
 
 const keyboard = new Keyboard();
 const fpsCounter = new FpsCounter();
-const menu = new Menu(menuElement, COURSES, CARS, { selectTrack, selectCar, drive });
+const menu = new Menu(menuElement, COURSES, CARS, {
+  selectTrack,
+  selectCar,
+  selectGhost: () => sound.clickCar(),
+  drive,
+});
 
 let course = COURSES[0];
 let car = CARS[0];
@@ -60,8 +65,10 @@ function selectCar(index: number): void {
   renderer.setCar(car.style);
 }
 
-/** Closes the menu and hands the keys to the car. */
-function drive(): void {
+/** Closes the menu and hands the keys to the car. The ghost to race is the best lap of the rival car. */
+function drive(rival: number): void {
+  session.raceAgainst(CARS[rival]);
+  renderer.setGhostCar(CARS[rival].style);
   menu.close();
   sound.startDriving();
   keyboard.setActive(true);
@@ -101,6 +108,9 @@ function frame(now: number): void {
   }
   if (keyboard.takeLightsToggle()) {
     session.lightsOn = !session.lightsOn;
+  }
+  if (keyboard.takeGhostToggle()) {
+    session.ghostVisible = !session.ghostVisible;
   }
 
   const input = keyboard.readInput();

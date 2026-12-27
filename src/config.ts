@@ -231,6 +231,21 @@ export const SKID = {
   width: 0.35,
 };
 
+export const GHOST = {
+  /** How solid the ghost looks, from 0 (invisible) to 1. */
+  strength: 0.62,
+  /** How strongly the ghost is coloured pale blue, from 0 to 1. */
+  paleness: 0.5,
+  /** How far the soft light around the ghost reaches on night tracks, in metres. */
+  lightRadius: 7,
+  /** Longest run that is recorded, in steps. 108000 is 30 minutes without a restart. */
+  maxSteps: 108_000,
+  /** Steps between updates of the live gap. Higher is calmer to read, lower reacts sooner. */
+  gapUpdateSteps: 6,
+  /** How many pieces of the centre line to search on each side of the last place. One is 1 to 2 metres. */
+  searchPieces: 20,
+};
+
 export const SCREEN = {
   /** How long messages such as NEW BEST stay on screen, in seconds. */
   noticeTime: 2.5,

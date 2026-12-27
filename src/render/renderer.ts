@@ -6,8 +6,9 @@ import { drawBoostPads } from "./boostPads";
 import { CarPicture, type CarLook } from "./car";
 import type { CarStyle } from "./carStyles";
 import { drawCheckpoints } from "./checkpoints";
+import { GhostCar, type GhostView } from "./ghostCar";
 import { drawGround, makeGroundTexture } from "./ground";
-import { drawDebugPanel, drawLapTimes, drawSpeed } from "./hud";
+import { drawDebugPanel, drawGap, drawLapTimes, drawNotice, drawSpeed } from "./hud";
 import { buildMinimapRoad, drawMinimap } from "./minimap";
 import { NightLights } from "./nightLights";
 import { RoadTiles } from "./roadTiles";
@@ -20,6 +21,10 @@ import type { Theme } from "./themes";
 export interface Scene {
   car: CarState;
   look: CarLook;
+  /** null while there is no ghost to see. */
+  ghost: GhostView | null;
+  /** Milliseconds behind the ghost. Negative means ahead, null means nothing to compare. */
+  gap: number | null;
   /** Speed at which the bar on the display is full, in m/s. */
   topSpeed: number;
   /** The point shown in the middle of the screen. */
@@ -48,6 +53,7 @@ export class Renderer {
   private readonly night: NightLights | null;
   private readonly scenery: Scenery;
   private carPicture: CarPicture;
+  private ghostCar: GhostCar;
   private roadTiles: RoadTiles;
   private tileScale: number;
   private readonly minimapRoad: Path2D;
@@ -68,12 +74,18 @@ export class Renderer {
     this.roadTiles = new RoadTiles(track, theme, this.tileScale);
     this.minimapRoad = buildMinimapRoad(track);
     this.carPicture = new CarPicture(carStyle);
+    this.ghostCar = new GhostCar(carStyle);
     this.resize();
   }
 
   /** Shows another car on the same track. */
   setCar(carStyle: CarStyle): void {
     this.carPicture = new CarPicture(carStyle);
+  }
+
+  /** Chooses which car the ghost looks like. */
+  setGhostCar(carStyle: CarStyle): void {
+    this.ghostCar = new GhostCar(carStyle);
   }
 
   /** Gives the canvas one pixel per real screen pixel, so it stays sharp. */
@@ -98,7 +110,7 @@ export class Renderer {
   /** Draws one frame, from the ground up: later things cover earlier ones. */
   draw(scene: Scene): void {
     const { ctx, canvas, track } = this;
-    const { car } = scene;
+    const { car, ghost } = scene;
     // Beside the open menu, the car has to stand further to the right.
     const centre = scene.menuOpen ? { x: scene.centre.x - SCREEN.menuShift, y: scene.centre.y } : scene.centre;
 
@@ -124,10 +136,13 @@ export class Renderer {
     scene.skidMarks.draw(ctx, view);
     drawCheckpoints(ctx, track.checkpoints, scene.nextCheckpoint);
     this.scenery.drawBelowCar(ctx, view);
+    if (ghost !== null) {
+      this.ghostCar.draw(ctx, ghost);
+    }
     this.carPicture.draw(ctx, car, scene.look);
     scene.smoke.draw(ctx);
     this.scenery.drawAboveCar(ctx, view, centre);
-    this.night?.draw(ctx, view, car, scene.look, track.checkpoints[scene.nextCheckpoint]);
+    this.night?.draw(ctx, view, car, scene.look, ghost?.car ?? null, track.checkpoints[scene.nextCheckpoint]);
     ctx.restore();
     this.drawSkyLight();
 
@@ -140,7 +155,13 @@ export class Renderer {
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
     drawSpeed(ctx, car, scene.topSpeed, window.innerWidth, window.innerHeight);
     drawLapTimes(ctx, scene.board, scene.currentTime, window.innerWidth);
-    drawMinimap(ctx, track, this.minimapRoad, car, scene.nextCheckpoint, window.innerWidth);
+    if (scene.gap !== null) {
+      drawGap(ctx, scene.gap, window.innerWidth);
+    }
+    if (scene.board.notice !== null) {
+      drawNotice(ctx, scene.board.notice, window.innerWidth, scene.gap === null ? 84 : 134);
+    }
+    drawMinimap(ctx, track, this.minimapRoad, car, ghost?.car ?? null, scene.nextCheckpoint, window.innerWidth);
     if (scene.fps !== null) {
       drawDebugPanel(ctx, car, scene.fps, window.innerHeight);
     }

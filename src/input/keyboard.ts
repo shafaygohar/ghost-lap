@@ -14,6 +14,7 @@ const GAME_KEYS = [
   "KeyR",
   "F1",
   "KeyL",
+  "KeyG",
   "Escape",
 ];
 
@@ -82,6 +83,11 @@ export class Keyboard {
   /** True once for each press of L. */
   takeLightsToggle(): boolean {
     return this.takePress("KeyL");
+  }
+
+  /** True once for each press of G. */
+  takeGhostToggle(): boolean {
+    return this.takePress("KeyG");
   }
 
   /** True once for each press of Escape. */
