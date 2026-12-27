@@ -8,7 +8,7 @@ import { TRACK_LIST } from "@ghost-lap/simulation/trackList";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { replayRun } from "../../src/game/ghost";
 import { robotInput } from "../../tests/testDriver";
-import { buildApp } from "../src/app.ts";
+import { buildApp } from "../src/buildApp.ts";
 import { LIMITS } from "../src/config.ts";
 import type { Database } from "../src/database.ts";
 import { createSession } from "../src/sessions.ts";

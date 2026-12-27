@@ -3,9 +3,13 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "main": "src/server.ts",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
-    "start": "node src/main.ts",
-    "dev": "node --env-file=.env --watch src/main.ts"
+    "start": "node src/server.ts",
+    "dev": "node --env-file=.env --watch src/server.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

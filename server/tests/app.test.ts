@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { describe, expect, it } from "vitest";
-import { buildApp } from "../src/app.ts";
+import { buildApp } from "../src/buildApp.ts";
 import { LIMITS } from "../src/config.ts";
 import type { Database } from "../src/database.ts";
 

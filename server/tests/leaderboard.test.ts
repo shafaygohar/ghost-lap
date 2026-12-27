@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { buildApp } from "../src/app.ts";
+import { buildApp } from "../src/buildApp.ts";
 import type { Database } from "../src/database.ts";
 import { createSession } from "../src/sessions.ts";
 import { createTables } from "../src/tables.ts";

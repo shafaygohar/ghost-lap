@@ -1,4 +1,4 @@
-import { buildApp } from "./app.ts";
+import { buildApp } from "./buildApp.ts";
 import { connect } from "./database.ts";
 import { makeGoogleCheck } from "./google.ts";
 import { createTables } from "./tables.ts";
@@ -22,5 +22,5 @@ const app = await buildApp({
   proxies: Number(process.env.PROXIES ?? 0),
 });
 // 127.0.0.1 means only this computer can reach the server.
-const address = await app.listen({ port: Number(setting("PORT")), host: process.env.HOST ?? "127.0.0.1" });
+const address = await app.listen({ port: Number(process.env.PORT ?? 3000), host: process.env.HOST ?? "127.0.0.1" });
 console.log(`The server is running at ${address}`);

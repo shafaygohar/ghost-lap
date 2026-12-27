@@ -249,8 +249,8 @@ Node runs the TypeScript files directly by leaving out the types, so the imports
 
 | File | Job |
 |---|---|
-| `src/main.ts` | Reads the settings, creates missing tables, starts the server |
-| `src/app.ts` | The addresses the server answers. It is built separately from starting it, so tests can call it without a network |
+| `src/server.ts` | Reads the settings, creates missing tables, starts the server |
+| `src/buildApp.ts` | The addresses the server answers. It is built separately from starting it, so tests can call it without a network |
 | `src/database.ts` | One small `Database` interface: SQL in, rows out. Values are always sent separately from the SQL text |
 | `src/tables.ts` | The three tables |
 
@@ -351,13 +351,15 @@ Until the ghost is there, everything stays as it was, so "Drive" never waits. An
 | Part | Host | Settings |
 |---|---|---|
 | Game | GitHub Pages | `.github/workflows/deploy.yml` |
-| Server | Render, free plan | `render.yaml` |
+| Server | Vercel, free plan | `server/vercel.json`. `pdx1` is Oregon, close to the database. Vercel starts the file named under `main` in `server/package.json` |
 | Database | Neon, free plan | none in the project |
 
-After a push to main, GitHub runs the tests. If they pass, the game is published, and Render starts the new server.
+After a push to main, GitHub runs the tests. If they pass, the game is published. Vercel starts the new server by itself and does not wait for the tests, so run them before pushing.
 
-**The secret.** The address of the database contains its password. It only stands in Render's settings, never in Git.
+**The secret.** The address of the database contains its password. It only stands in Vercel's settings, never in Git.
 
-**Sleep.** The free server stops after 15 minutes without visitors and needs about a minute to start again. The database also sleeps. That is why nothing in the game waits for them.
+**Sleep.** Without visitors, the server and the database both stop. The next request starts them again and takes a little longer. That is why nothing in the game waits for them.
+
+**Several copies.** With many visitors, Vercel can start more than one copy of the server. Each copy counts requests on its own, so the limits per minute are then less strict.
 
 **Addresses of visitors.** Every request reaches the server through the host's computers, so all visitors seem to have the same address. The real one is in the `X-Forwarded-For` list. `PROXIES` says how many entries at the end of that list the host wrote. Everything before them could be made up by the visitor.
