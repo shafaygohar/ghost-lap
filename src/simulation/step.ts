@@ -75,6 +75,12 @@ function nextHeading(state: CarState, input: CarInput, driving: Driving): number
   return state.heading + turnSpeed * STEP_TIME;
 }
 
+/** Speed gained per second. The engine pulls hardest at the start, and less and less towards top speed. */
+function enginePull(speed: number, driving: Driving): number {
+  const howFast = Math.min(speed / driving.topSpeed, 1);
+  return driving.acceleration * (1 - driving.accelerationLostAtTopSpeed * howFast);
+}
+
 /** Works out the new forward speed. A negative speed means reversing. */
 function nextForwardSpeed(
   speed: number,
@@ -91,7 +97,7 @@ function nextForwardSpeed(
     newSpeed -= strength * STEP_TIME;
   } else if (input.accelerate) {
     // While rolling backwards, the accelerator works as a brake first.
-    const strength = speed < 0 ? driving.brakeStrength : driving.acceleration + BOOST.extraAcceleration * boost;
+    const strength = speed < 0 ? driving.brakeStrength : enginePull(speed, driving) + BOOST.extraAcceleration * boost;
     newSpeed += strength * STEP_TIME;
   } else {
     // With no pedal pressed, the car rolls to a stop.

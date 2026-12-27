@@ -125,9 +125,16 @@ describe("repeatability", () => {
 describe("driving in a straight line", () => {
   it("speeds up and moves forward when accelerating", () => {
     const after = drive(START_STATE, ACCELERATE, 1);
-    expect(forwardSpeed(after)).toBeCloseTo(DRIVING.acceleration, 2);
+    expect(forwardSpeed(after)).toBeGreaterThan(DRIVING.acceleration * 0.8);
     expect(after.y).toBeLessThan(0);
     expect(after.x).toBeCloseTo(0);
+  });
+
+  it("gains less and less speed the faster it goes", () => {
+    const speeds = [0, 1, 2, 3].map((seconds) => forwardSpeed(drive(START_STATE, ACCELERATE, seconds)));
+    const gains = [1, 2, 3].map((second) => speeds[second] - speeds[second - 1]);
+    expect(gains[1]).toBeLessThan(gains[0]);
+    expect(gains[2]).toBeLessThan(gains[1]);
   });
 
   it("never goes faster than top speed", () => {

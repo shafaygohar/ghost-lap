@@ -8,7 +8,7 @@ import { interpolate } from "./render/interpolate";
 import type { Scene } from "./render/renderer";
 import { SkidMarks } from "./render/skidMarks";
 import { Smoke } from "./render/smoke";
-import { lapTime } from "./simulation/lap";
+import { lapTime, type LapEvent } from "./simulation/lap";
 import { startRace, stepRace, type RaceState } from "./simulation/race";
 import { steerDirection } from "./simulation/steering";
 import { buildTrack, type Track } from "./simulation/track";
@@ -18,6 +18,8 @@ import type { CarInput, CarState } from "./simulation/types";
 export class Session {
   readonly track: Track;
   private readonly car: Car;
+  /** Is told about everything that happens in a lap. */
+  private readonly onEvent: (event: LapEvent, isNewBest: boolean) => void;
   lightsOn: boolean;
 
   // We keep the last two car states, so we can draw the car between them.
@@ -29,13 +31,14 @@ export class Session {
   private readonly skidMarks = new SkidMarks();
   private readonly smoke = new Smoke();
 
-  constructor(course: Course, car: Car) {
+  constructor(course: Course, car: Car, onEvent: (event: LapEvent, isNewBest: boolean) => void) {
     this.car = car;
+    this.onEvent = onEvent;
     this.track = buildTrack(course.data);
     this.lightsOn = course.theme.night !== null;
     this.race = startRace(this.track, car.driving);
     this.previousCar = this.race.car;
-    this.board = new LapBoard(loadBestLap(this.track, car.id));
+    this.board = new LapBoard(loadBestLap(this.track, car));
   }
 
   /** Puts the car back before the start line. The best lap stays. */
@@ -67,8 +70,9 @@ export class Session {
     if (event !== null) {
       const isNewBest = this.board.handle(event);
       if (isNewBest && this.board.best !== null) {
-        saveBestLap(this.track, this.car.id, this.board.best);
+        saveBestLap(this.track, this.car, this.board.best);
       }
+      this.onEvent(event, isNewBest);
     }
   }
 

@@ -9,10 +9,16 @@ interface SavedTrack {
   checkpoints: readonly unknown[];
 }
 
+/** The parts of a car that matter for saving. */
+interface SavedCar {
+  id: string;
+  version: number;
+}
+
 /** Loads the best lap, or null if there is none or it cannot be used. */
-export function loadBestLap(track: SavedTrack, carId: string): BestLap | null {
+export function loadBestLap(track: SavedTrack, car: SavedCar): BestLap | null {
   try {
-    const text = localStorage.getItem(keyFor(track, carId));
+    const text = localStorage.getItem(keyFor(track, car.id));
     if (text === null) {
       return null;
     }
@@ -20,8 +26,9 @@ export function loadBestLap(track: SavedTrack, carId: string): BestLap | null {
     const data = JSON.parse(text);
     const usable =
       data.version === LAP_RULES_VERSION &&
-      // Laps saved before layouts existed have no number, so they count as layout 1.
+      // Older laps were saved without these two numbers, so they count as 1.
       (data.layout ?? 1) === (track.layout ?? 1) &&
+      (data.car ?? 1) === car.version &&
       isTime(data.time) &&
       Array.isArray(data.splits) &&
       data.splits.length === track.checkpoints.length &&
@@ -33,10 +40,11 @@ export function loadBestLap(track: SavedTrack, carId: string): BestLap | null {
 }
 
 /** Saves the best lap. If storage is blocked or full, the game just goes on. */
-export function saveBestLap(track: SavedTrack, carId: string, best: BestLap): void {
+export function saveBestLap(track: SavedTrack, car: SavedCar, best: BestLap): void {
   try {
-    const text = JSON.stringify({ version: LAP_RULES_VERSION, layout: track.layout ?? 1, ...best });
-    localStorage.setItem(keyFor(track, carId), text);
+    const versions = { version: LAP_RULES_VERSION, layout: track.layout ?? 1, car: car.version };
+    const text = JSON.stringify({ ...versions, ...best });
+    localStorage.setItem(keyFor(track, car.id), text);
   } catch {
     // Nothing to do: the best lap still counts until the page is closed.
   }

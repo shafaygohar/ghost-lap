@@ -120,7 +120,7 @@ export class Menu {
   /** Shows the best laps of the chosen car. */
   private showBestTimes(): void {
     this.courses.forEach(({ data }, index) => {
-      const best = loadBestLap(data, this.cars[this.car].id);
+      const best = loadBestLap(data, this.cars[this.car]);
       const text = best === null ? "No time yet" : `Best ${formatTime(best.time)}`;
       this.trackButtons[index].querySelector(".best")!.textContent = text;
     });

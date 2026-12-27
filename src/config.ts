@@ -12,8 +12,10 @@ export const MAX_FRAME_TIME = 0.25;
 export const DRIVING = {
   /** Fastest forward speed, in m/s. 40 is 144 km/h. */
   topSpeed: 40,
-  /** Speed gained per second. Higher reaches top speed sooner. */
+  /** Speed gained per second when starting. Higher is quicker out of slow corners. */
   acceleration: 16,
+  /** Part of the acceleration lost at top speed. Higher makes the last gears take longer. Must be below 1. */
+  accelerationLostAtTopSpeed: 0.5,
   /** Speed lost per second while braking. Higher stops sooner. */
   brakeStrength: 35,
   /** Speed lost per second with no pedal pressed. Lower rolls further. */
@@ -50,22 +52,24 @@ export const DRIVING = {
 /** Every car has its own set of these numbers. */
 export type Driving = typeof DRIVING;
 
-/** Built for straights: a much higher top speed, but it turns badly when fast. Brake before corners. */
+/** Built for straights: a much higher top speed, but it turns less than the other cars. Brake before tight corners. */
 export const NEEDLE_DRIVING: Driving = {
   ...DRIVING,
   topSpeed: 48,
-  acceleration: 18,
+  acceleration: 16,
+  accelerationLostAtTopSpeed: 0.65,
   brakeStrength: 40,
-  turnRate: 2.6,
-  steeringLostAtTopSpeed: 0.74,
+  turnRate: 2.7,
+  steeringLostAtTopSpeed: 0.6,
   grip: 0.16,
 };
 
-/** Built for corners: turns hard and grips well at any speed. Also a bit faster than the first car. */
+/** Built for corners: turns hard, grips well and reaches top speed sooner than the others. */
 export const GECKO_DRIVING: Driving = {
   ...DRIVING,
   topSpeed: 45,
   acceleration: 20,
+  accelerationLostAtTopSpeed: 0,
   brakeStrength: 42,
   turnRate: 3.5,
   steeringLostAtTopSpeed: 0.28,
@@ -98,7 +102,7 @@ export const TRACK = {
   startDistance: 15,
 };
 
-/** Raise this by 1 after changing the driving or the track, so unfair old best laps are ignored. */
+/** Raise this by 1 after changing the driving of all cars, so unfair old best laps are ignored. */
 export const LAP_RULES_VERSION = 2;
 
 export const CAR = {
@@ -234,4 +238,70 @@ export const SCREEN = {
   minimapSize: 170,
   /** How far the car moves to the right while the menu is open, in metres. */
   menuShift: 13,
+};
+
+export const SOUND = {
+  /** Loudness of everything together, from 0 to 1. */
+  volume: 0.7,
+  /** Loudness of single groups. */
+  musicVolume: 0.5,
+  effectVolume: 0.8,
+  screechVolume: 0.55,
+  /** Speed of the menu song. */
+  beatsPerMinute: 116,
+  /** Sideways speed above the start of a skid at which the tyres are loudest, in m/s. */
+  fullScreechSpeed: 9,
+  /** How far the speed must fall into the lower gear before shifting down, in parts of a gear. */
+  shiftDownDelay: 0.25,
+  /** Boost must rise by more steps than this to play its sound again. */
+  newBoostSteps: 5,
+  /** How fast the engine turns at top speed in the last gear. Below 1 the long top-speed note is less shrill. */
+  lastGearTop: 0.8,
+};
+
+/** How one engine sounds. */
+export interface EngineVoice {
+  wave: "sawtooth" | "square";
+  /** Pitch when parked and just before shifting up, in hertz. */
+  idlePitch: number;
+  topPitch: number;
+  gears: number;
+  /** Strength of the extra wave one octave lower. Higher sounds heavier. */
+  rumble: number;
+  /** How far the filter opens, as a multiple of the pitch. Higher is sharper. */
+  brightness: number;
+  volume: number;
+}
+
+/** A deep growl. */
+export const EMBER_ENGINE: EngineVoice = {
+  wave: "sawtooth",
+  idlePitch: 48,
+  topPitch: 165,
+  gears: 5,
+  rumble: 0.6,
+  brightness: 7,
+  volume: 0.24,
+};
+
+/** A high scream with more gears than the others. */
+export const NEEDLE_ENGINE: EngineVoice = {
+  wave: "sawtooth",
+  idlePitch: 80,
+  topPitch: 390,
+  gears: 6,
+  rumble: 0.25,
+  brightness: 5,
+  volume: 0.28,
+};
+
+/** A hollow, buzzing rally sound. It has few gears, because it speeds up so quickly. */
+export const GECKO_ENGINE: EngineVoice = {
+  wave: "square",
+  idlePitch: 62,
+  topPitch: 235,
+  gears: 4,
+  rumble: 0.4,
+  brightness: 4,
+  volume: 0.17,
 };

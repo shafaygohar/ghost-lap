@@ -45,7 +45,7 @@ Commands: `npm run dev` (play), `npm test`, `npm run check` (types), `npm run bu
 
 **The sin/cos table needs care.** Filling it with `Math.sin` would copy each browser's small differences into the table. I will fill it using only `+ - * /`, which give identical results in every browser. For the same reason, the simulation avoids `Math.hypot`, `Math.pow` and `Math.exp`.
 
-**Units** are metres and seconds. Drawing converts to pixels, and the screen shows km/h. Starting values are about 145 km/h top speed and 2.5 s to reach it, then tuned by playing.
+**Units** are metres and seconds. Drawing converts to pixels, and the screen shows km/h. Starting values are about 145 km/h top speed and 2.5 s to reach it (later raised to 3.5 s), then tuned by playing.
 
 **Top speed** limits forward speed. In a slide, total speed can briefly read slightly higher because of the sideways part.
 
@@ -182,7 +182,20 @@ A late afternoon in autumn: warm grass, rust and gold trees, and long blue-green
 | Car | Top speed | Character |
 |---|---|---|
 | Ember | 144 km/h | The first car, unchanged. Slides the most. |
-| Needle | 173 km/h | Fastest, but turns badly at high speed, so it must brake for corners |
+| Needle | 173 km/h | Fastest, but turns less than the others, so it must brake for tight corners |
 | Gecko | 162 km/h | Turns hardest and grips best |
 
-**Best laps.** Saved for each car on each track, because a lap in a faster car is not comparable. The first car keeps the old name in storage, so older best laps still load. A track has a `layout` number: adding the pads raised it to 2 on three tracks, which ignores laps driven without pads.
+**Acceleration.** The engine pulls hardest at the start and less and less towards top speed, like a real car. Each car has two numbers: `acceleration` and `accelerationLostAtTopSpeed`. Time to top speed: Gecko 2.3 s, Ember 3.5 s, Needle 4.8 s. Gecko loses no acceleration, so it has just 4 gears.
+
+**Best laps.** Saved for each car on each track, because a lap in a faster car is not comparable. The first car keeps the old name in storage, so older best laps still load. A track has a `layout` number: adding the pads raised it to 2 on three tracks, which ignores laps driven without pads. A car has a `version` that works the same way.
+
+## Sound
+
+All sounds are made in code with Web Audio, so there are no sound files and the theme song is original. `src/audio/` only listens to the game and can never change the driving.
+
+- **Engines.** Three waves through one filter. The pitch follows the speed inside each gear. Each car has its own voice in `src/config.ts`. The last gear is longer, so the note held at top speed is less shrill. Volume and pitch stay steady there, because a drop sounds like lifting off the pedal.
+- **Tyres.** A shaky high tone with hiss. It gets louder with sideways speed, starts together with the smoke, and is silent on grass.
+- **Lap sounds.** Checkpoint, valid lap (longer for a new best) and invalid lap. The session reports the same events that the lap board gets.
+- **Theme song.** `song.ts` is the song as data, and `music.ts` plays it. Notes are planned 0.2 s ahead, so a slow frame cannot make them late.
+- **Browser rule.** A page may not make sound before the first key press or click, so the song starts then.
+- M turns the sound on and off. Leaving the tab pauses it.
