@@ -302,7 +302,7 @@ The first two checks run before the upload is read, so strangers cannot make the
 - Nicknames are shown with `textContent`, so a nickname can never run as code.
 - Nothing in the game waits for the server. If it cannot be reached, the panel says so and offers to try again.
 
-**Switching it on.** The panel only exists if the build knows the server through `VITE_API_URL`. `.env.development` sets it for `npm run dev`. The finished build has no address yet, so the public game stays as it was.
+**Switching it on.** The panel only exists if the build knows the server through `VITE_API_URL`. `.env.development` sets it for `npm run dev`. `.env.production` sets the public server for the finished build. Without an address, the game has no online parts.
 
 ### Accounts
 

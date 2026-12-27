@@ -46,7 +46,7 @@ Then open http://localhost:5173.
 
 | Command | What it does |
 |---|---|
-| `npm run server` | Starts the server for online play (still being built, see below) |
+| `npm run server` | Starts the server for online play on your computer (see below) |
 | `npm test` | Runs all tests |
 | `npm run check` | Checks the types |
 | `npm run build` | Checks the types and builds the game into `dist` |
