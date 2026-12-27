@@ -66,7 +66,8 @@ function robotRun(trackIndex = 0, carIndex = 0, brakeSteps = 0): { keys: number[
 /** Changes one key of a run, so that it still finishes, but with another time. */
 function editOneKey(run: { keys: number[]; time: number }): { keys: number[]; time: number } {
   const track = buildTrack(TRACK_LIST[0]);
-  for (let step = run.keys.length - 1; step > 0; step--) {
+  // Edits in the last 5 seconds do not change the time, so the search starts before them.
+  for (let step = run.keys.length - 300; step > 0; step--) {
     const keys = run.keys.map((key, i) => (i === step ? key ^ 1 : key));
     const time = replayRun(keys, track, CAR_MODELS[0].driving)?.time;
     if (time !== undefined && time !== run.time) {
