@@ -183,3 +183,46 @@
   margin: 0;
   opacity: 0.8;
 }
+
+/* Covers everything on phones and tablets. Other screens never see it. */
+#phone-message {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  #phone-message {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    padding: 32px;
+    background: #12303a;
+    color: #f7ead0;
+    font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  #phone-message h2,
+  #phone-message p {
+    margin: 0;
+    max-width: 28ch;
+  }
+
+  #phone-message h2 {
+    font-size: 36px;
+    line-height: 1.05;
+  }
+
+  #phone-message button {
+    padding: 12px 18px;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 2px solid rgba(247, 234, 208, 0.5);
+    border-radius: 10px;
+  }
+}

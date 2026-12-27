@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#ff6b35"/>
+  <circle cx="32" cy="32" r="26" fill="#12303a"/>
+  <!-- The ghost from the roof of the cars, flying upwards. -->
+  <g transform="translate(32 32) rotate(-90) scale(50)">
+    <path fill="#f7ead0" d="M.14-.25C.46-.25 .46 .25 .14 .25C-.12 .25-.2 .02-.43 .2C-.42-.08-.16-.25 .14-.25Z"/>
+    <ellipse cx=".19" cy="-.1" rx=".085" ry=".045" transform="rotate(-28.6 .19 -.1)" fill="#12303a"/>
+    <ellipse cx=".19" cy=".1" rx=".085" ry=".045" transform="rotate(28.6 .19 .1)" fill="#12303a"/>
+  </g>
+</svg>

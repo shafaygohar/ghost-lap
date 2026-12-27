@@ -21,10 +21,6 @@ Node and PostgreSQL come later; do not install them now.
 5. Every tuning number goes in `src/config.ts`, with a comment on what it changes.
 
 ## Working style
-The user is a 3rd semester CS student who knows basic C++ and is new to TypeScript, web development and Git. They must be able to explain all of the code in an interview.
-
-- Build a whole milestone in one go. Stop only for decisions the user must make.
-- Explain new ideas in simple English, comparing them to C++ when useful.
+- Build a whole milestone in one go.
 - Keep code simple and readable. Add no features that were not asked for.
-- Write all the code. Save the teaching and interview questions for 1 to 2 sessions at the end.
-- After each working step, suggest a Git commit message. The user makes the commits.
+- Pushing to main publishes the game, so all tests must pass first.

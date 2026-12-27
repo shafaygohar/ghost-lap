@@ -10,6 +10,7 @@ import { Session } from "./session";
 import { isOnRoad } from "./simulation/track";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
+const phoneMessage = document.querySelector<HTMLElement>("#phone-message");
 const menuElement = document.querySelector<HTMLElement>("#menu");
 if (canvas === null || menuElement === null) {
   throw new Error("#game or #menu is missing from index.html");
@@ -41,6 +42,8 @@ window.addEventListener("keydown", (event) => {
     sound.toggleMute();
   }
 });
+// menu.css shows this message only on touch screens.
+phoneMessage?.querySelector("button")?.addEventListener("click", () => phoneMessage.remove());
 document.addEventListener("visibilitychange", () => (document.hidden ? sound.pause() : sound.wakeUp()));
 
 function makeSession(): Session {

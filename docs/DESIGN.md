@@ -1,7 +1,7 @@
 # Ghost Lap: Milestone 1 plan
 
 ## Context
-Ghost Lap is a browser drift time-trial game and a CV project, so you must be able to explain every part of it. Milestone 1 is only the driving feel: one car on an empty surface with a grid. Ghosts and server anti-cheat come later, and both replay recorded inputs, so the simulation has to be repeatable from day one.
+Ghost Lap is a browser drift time-trial game. Milestone 1 is only the driving feel: one car on an empty surface with a grid. Ghosts and server anti-cheat come later, and both replay recorded inputs, so the simulation has to be repeatable from day one.
 
 The folder is empty. Node 26 and npm are installed; Git is not.
 
@@ -71,9 +71,9 @@ After each step I stop, tell you how to test it, suggest a commit message, and w
 | 7 | Handbrake, grip recovery, repeatability test | Drifts start and recover easily | `moveToward` |
 | 8 | Look-ahead camera | Smooth at all speeds | `lookAheadTarget` |
 | 9 | Speed display and F1 debug panel | Values make sense while drifting | `averageFps` |
-| 10 | Tune the feel together, run the final checks, 5 interview questions | Everything below | One test: grip returns after a drift |
+| 10 | Tune the feel together, run the final checks | Everything below | One test: grip returns after a drift |
 
-Step 1 notes: I install Git with `winget`. You then set your own name and email and make the commits. The app may need a restart before it finds Git.
+Step 1 notes: Git is installed with `winget`.
 
 ## Verification
 - `npm run check`, `npm test` and `npm run build` all pass.
@@ -90,7 +90,7 @@ Tracks, lap timing, ghosts, sign-in, leaderboards, server, sound, skid marks, sc
 ## Milestone 2: Context
 Milestone 1 gave us a car that feels good on an empty surface. Milestone 2 turns it into a real time trial: one track, fair lap timing and a best time that is remembered.
 
-**Your choices:** GitHub waits until the game is finished, so item 9 (going online) and the "live link" check move to a later milestone. Your email stays as it is. A lap with a missed checkpoint is not counted, and the next lap starts at once.
+**Your choices:** GitHub waits until the game is finished, so item 9 (going online) and the "live link" check move to a later milestone. A lap with a missed checkpoint is not counted, and the next lap starts at once.
 
 ## Milestone 2: How it fits together
 ```
@@ -223,4 +223,10 @@ You race a see-through replay of a best lap. Only the keys of every step are sav
 | Older physics or track version | does not count | not played, and the game says so |
 | Damaged recording | counts | not played, and the game says so |
 
-**Still open:** the game is not online yet. That is its own later step.
+## Online
+
+The game is on GitHub Pages. `.github/workflows/deploy.yml` runs on every push to main: it tests, builds and publishes. If a test or the build fails, nothing is published and the old version stays online.
+
+Pages serves the game from `/ghost-lap/`, so `vite.config.ts` puts that in front of all files of the finished build. The game is only files, without a server. Best laps and ghosts stay in the browser of each player.
+
+Touch screens without a mouse get a "best played on a computer" message. CSS finds them with `(hover: none) and (pointer: coarse)`, so no browser names are checked.

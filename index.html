@@ -3,8 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ghost Lap</title>
-    <link rel="icon" href="data:," />
+    <title>Ghost Lap: a drift time trial</title>
+    <meta name="description" content="A top-down drift time trial for the browser. Pick a car, slide around four tracks, and race the ghost of your own best lap." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <!-- Chat apps and social networks use these to show a preview of the link. They need full addresses. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ghost Lap" />
+    <meta property="og:description" content="A top-down drift time trial for the browser. Pick a car, slide around four tracks, and race the ghost of your own best lap." />
+    <meta property="og:url" content="https://shafaygohar.github.io/ghost-lap/" />
+    <meta property="og:image" content="https://shafaygohar.github.io/ghost-lap/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="An orange car drifting behind its see-through ghost" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="/src/menu/menu.css" />
     <style>
       body {
@@ -46,6 +57,11 @@
         <dd>Menu</dd>
       </dl>
     </main>
+    <div id="phone-message">
+      <h2>Best played on a computer</h2>
+      <p>Ghost Lap is driven with a keyboard. Open this page on a computer to play.</p>
+      <button type="button">Continue anyway</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
