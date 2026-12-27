@@ -1,5 +1,5 @@
+import type { CarState } from "@ghost-lap/simulation/types";
 import { SMOKE, SKID } from "../config";
-import type { CarState } from "../simulation/types";
 import { sidewaysSpeed } from "./hud";
 import { makeCanvas } from "./paint";
 import { rearWheel } from "./skidMarks";

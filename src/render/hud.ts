@@ -1,6 +1,6 @@
+import { cos, sin } from "@ghost-lap/simulation/trig";
+import type { CarState } from "@ghost-lap/simulation/types";
 import { formatGap, formatTime, type LapBoard, type Notice } from "../game/lapBoard";
-import { cos, sin } from "../simulation/trig";
-import type { CarState } from "../simulation/types";
 import { FONT, PALETTE } from "./palette";
 import { toKmh } from "./units";
 

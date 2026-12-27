@@ -1,6 +1,6 @@
-import { LAP_RULES_VERSION } from "../config";
+import { LAP_RULES_VERSION } from "@ghost-lap/simulation/config";
+import { restoreKeys } from "@ghost-lap/simulation/recording";
 import type { BestLap } from "./lapBoard";
-import { restoreKeys } from "./recording";
 
 /** The parts of a track that matter for saving. */
 interface SavedTrack {

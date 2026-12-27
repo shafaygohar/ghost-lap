@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { MAX_RUN_STEPS } from "@ghost-lap/simulation/config";
+import { packKeys, Recorder, restoreKeys, unpackKeys } from "@ghost-lap/simulation/recording";
+import { startRace, stepRace } from "@ghost-lap/simulation/race";
+import { buildTrack } from "@ghost-lap/simulation/track";
+import type { CarInput, CarState } from "@ghost-lap/simulation/types";
 import { CARS } from "../src/cars";
 import { GHOST } from "../src/config";
 import { COURSES } from "../src/courses";
 import { Ghost, replayRun, type GhostLap } from "../src/game/ghost";
-import { packKeys, Recorder, restoreKeys, unpackKeys } from "../src/game/recording";
 import { TrackProgress } from "../src/game/trackProgress";
-import { startRace, stepRace } from "../src/simulation/race";
-import { buildTrack } from "../src/simulation/track";
-import type { CarInput, CarState } from "../src/simulation/types";
 import { robotDrive } from "./testDriver";
 
 const [ember] = CARS;
@@ -57,10 +58,10 @@ describe("recording", () => {
 
   it("stops recording when a run gets too long, until the next restart", () => {
     const recorder = new Recorder();
-    for (let i = 0; i < GHOST.maxSteps; i++) {
+    for (let i = 0; i < MAX_RUN_STEPS; i++) {
       recorder.addStep(1);
     }
-    expect(recorder.recording).toEqual([1, GHOST.maxSteps]);
+    expect(recorder.recording).toEqual([1, MAX_RUN_STEPS]);
     recorder.addStep(1);
     expect(recorder.recording).toBeNull();
     recorder.clear();
@@ -82,7 +83,7 @@ describe("recording", () => {
     [[1, "5"]],
     [[1, null]],
     [[1, 1e15]],
-    [[1, GHOST.maxSteps, 2, 1]],
+    [[1, MAX_RUN_STEPS, 2, 1]],
   ])("rejects damaged data: %j", (data) => {
     expect(restoreKeys(data)).toBeNull();
   });

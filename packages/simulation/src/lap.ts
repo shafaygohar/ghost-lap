@@ -1,6 +1,6 @@
-import { STEPS_PER_SECOND } from "../config";
-import type { Gate, Track } from "./track";
-import type { Point } from "./types";
+import { STEPS_PER_SECOND } from "./config.ts";
+import type { Gate, Track } from "./track.ts";
+import type { Point } from "./types.ts";
 
 /** Everything we know about the lap being driven. */
 export interface LapState {

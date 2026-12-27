@@ -1,4 +1,4 @@
-import type { TrackData } from "../track";
+import type { TrackData } from "../track.ts";
 
 /** A fast desert circuit with long sweeping corners. */
 export const CANYON_TRACK: TrackData = {

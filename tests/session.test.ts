@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startRace, stepRace } from "@ghost-lap/simulation/race";
+import { buildTrack } from "@ghost-lap/simulation/track";
+import type { CarInput } from "@ghost-lap/simulation/types";
 import { CARS } from "../src/cars";
 import { COURSES } from "../src/courses";
+import { replayRun } from "../src/game/ghost";
+import { formatTime } from "../src/game/lapBoard";
 import { loadLap } from "../src/game/storage";
 import type { Scene } from "../src/render/renderer";
 import { Session } from "../src/session";
-import { startRace, stepRace } from "../src/simulation/race";
-import { buildTrack } from "../src/simulation/track";
-import type { CarInput } from "../src/simulation/types";
 import { robotDrive, robotInput } from "./testDriver";
 
 // These tests drive the real game, only without a screen.
@@ -169,6 +171,30 @@ describe("racing a ghost", () => {
   });
 });
 
+describe("racing another player", () => {
+  it("shows the time to beat, and keeps that ghost after a new own best lap", () => {
+    // The other player's lap is driven and saved like any other, and then forgotten in this browser.
+    drive(newSession(), SLOW_LAP);
+    const online = replayRun(loadLap(maple.data, ember).keys!, buildTrack(maple.data), ember.driving)!;
+    saved.clear();
+
+    const session = new Session(maple, ember, () => {});
+    session.raceAgainst(ember, online);
+    expect(lookAt(session).board.notice?.text).toBe(`BEAT ${formatTime(online.time)}`);
+    drive(session, ONE_LAP);
+    expect(loadLap(maple.data, ember).best!.time).toBeLessThan(online.time);
+
+    // The second race is level with the ghost of the other player, not with the own lap.
+    session.restart();
+    drive(session, SLOW_LAP.slice(0, 1200));
+    expect(lookAt(session).gap).toBeCloseTo(0, 6);
+
+    session.raceAgainst(ember);
+    drive(session, SLOW_LAP.slice(0, 1200));
+    expect(lookAt(session).gap).toBeGreaterThan(100);
+  });
+});
+
 describe("saving ghosts", () => {
   it("only a faster lap replaces the ghost, and time and ghost always belong together", () => {
     drive(newSession(), SLOW_LAP);
@@ -182,6 +208,18 @@ describe("saving ghosts", () => {
     expect(saved.get(KEY)).toBe(fast);
     drive(newSession(), ONE_LAP); // Exactly as fast is not faster.
     expect(saved.get(KEY)).toBe(fast);
+  });
+
+  it("saves a new best lap before telling the game about it, so it can be sent to the server", () => {
+    const savedTimes: (number | undefined)[] = [];
+    const session = new Session(maple, ember, (_, isNewBest) => {
+      if (isNewBest) {
+        savedTimes.push(loadLap(maple.data, ember).best?.time);
+      }
+    });
+    session.raceAgainst(ember);
+    drive(session, ONE_LAP);
+    expect(savedTimes).toEqual([loadLap(maple.data, ember).best!.time]);
   });
 
   it("saves the whole run, so a ghost from the third lap still works after a reload", () => {

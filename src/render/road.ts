@@ -1,6 +1,7 @@
-import { ROAD, TRACK, WORLD } from "../config";
-import type { Gate, Track } from "../simulation/track";
-import type { Point } from "../simulation/types";
+import { TRACK } from "@ghost-lap/simulation/config";
+import type { Gate, Track } from "@ghost-lap/simulation/track";
+import type { Point } from "@ghost-lap/simulation/types";
+import { ROAD, WORLD } from "../config";
 import type { ViewArea } from "./grid";
 import { makeSpeckles } from "./paint";
 import { PALETTE } from "./palette";

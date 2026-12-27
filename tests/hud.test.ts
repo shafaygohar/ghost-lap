@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { START_STATE } from "@ghost-lap/simulation/types";
 import { FpsCounter } from "../src/render/fps";
 import { sidewaysSpeed, totalSpeed } from "../src/render/hud";
-import { START_STATE } from "../src/simulation/types";
 
 describe("speed readings", () => {
   it("combines both directions into one total speed", () => {

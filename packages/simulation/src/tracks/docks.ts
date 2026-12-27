@@ -1,4 +1,4 @@
-import type { TrackData } from "../track";
+import type { TrackData } from "../track.ts";
 
 /** A tight night circuit with square corners between the containers. */
 export const DOCKS_TRACK: TrackData = {

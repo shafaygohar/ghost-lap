@@ -230,3 +230,134 @@ The game is on GitHub Pages. `.github/workflows/deploy.yml` runs on every push t
 Pages serves the game from `/ghost-lap/`, so `vite.config.ts` puts that in front of all files of the finished build. The game is only files, without a server. Best laps and ghosts stay in the browser of each player.
 
 Touch screens without a mouse get a "best played on a computer" message. CSS finds them with `(hover: none) and (pointer: coarse)`, so no browser names are checked.
+
+## Milestone 4: online play
+
+The server never trusts a lap time from the browser. It gets the recorded keys, drives the lap again with the same simulation, and works out the time itself.
+
+### Shared code
+
+`packages/simulation` is an npm workspace package. The game and the server import the same files as `@ghost-lap/simulation/...`, so there is no second copy that could become different. It holds everything that decides a lap time: physics, tracks, car numbers, versions and the recording format. Names, looks and sounds stay in `src`. Older sections of this file still name the old folder `src/simulation`.
+
+Node runs the TypeScript files directly by leaving out the types, so the imports inside the package end in `.ts`. The package has its own `tsconfig.json` without browser and Node types, so it cannot use either by accident.
+
+`tests/shared.test.ts` compares a fingerprint of every car position on all 12 car and track pairs with the ones from before the move.
+
+### Server and database
+
+`server/` is a Node program with Fastify (web server) and `pg` (PostgreSQL). Node runs the TypeScript directly, so there is no build step.
+
+| File | Job |
+|---|---|
+| `src/main.ts` | Reads the settings, creates missing tables, starts the server |
+| `src/app.ts` | The addresses the server answers. It is built separately from starting it, so tests can call it without a network |
+| `src/database.ts` | One small `Database` interface: SQL in, rows out. Values are always sent separately from the SQL text |
+| `src/tables.ts` | The three tables |
+
+| Table | Contents | Rules the database itself enforces |
+|---|---|---|
+| `players` | Random id, Google's account number, nickname, date joined | One player per Google account and per nickname (upper and lower case count as the same). Nicknames have 3 to 16 letters, numbers, `_` or `-` |
+| `sessions` | Hash of the sign-in key, player, end date | Always belongs to a player |
+| `laps` | Player, track, car, versions, time, recording, date | One lap per player, track and car |
+
+Deleting a player deletes their sessions and laps, because of `ON DELETE CASCADE`. No email, real name or picture is stored.
+
+**Settings.** The database password is only in `server/.env`, which Git ignores. `server/.env.example` shows which settings exist. On this computer the server listens on 127.0.0.1, so nobody else can reach it.
+
+**Tests** use PGlite, a real PostgreSQL that runs inside Node. So `npm test` works on every computer and on GitHub without installing a database.
+
+### Lap checking
+
+`POST /laps` gets the track, the car, the three versions and the recorded keys. There is no lap time in it, and one that is sent anyway is dropped.
+
+| Step | Answer if it fails |
+|---|---|
+| Sign-in key belongs to a player and is not too old | 401 |
+| At most 10 laps per minute and player, one check at a time, 120 requests per minute and address | 429 |
+| Upload is at most 128 KB | 413 |
+| All parts are there, car and track exist, the recording is not damaged | 400 |
+| Versions are exactly the current ones | 409 |
+| Replay finishes within 5 seconds | 503 |
+| The last step of the run finishes a lap | 422 |
+| Not a copy of another player's lap | 422 |
+
+The first two checks run before the upload is read, so strangers cannot make the server work.
+
+**Replay.** `server/src/replay.ts` drives the run from the start position with the shared simulation. Node does one thing at a time, so it pauses every 2000 steps to answer other requests. Recordings already have a limit of 30 minutes.
+
+**Saving.** One SQL command adds the lap, or replaces the old one if that was slower or from an older version. The database does this in one go, so two laps at the same moment cannot get mixed up.
+
+**Sign-in keys.** A key is random. The database only knows its SHA-256 hash, so a stolen database cannot be used to sign in. The player always comes from the key, never from the upload, so nobody can change the laps of others.
+
+**Limits of this.** The server proves that a lap is possible with these keys, not that a human pressed them. A copy with one changed key is not recognised. The counters are in memory, so they start again when the server restarts. All numbers are in `server/src/config.ts`.
+
+### Leaderboard
+
+**Server.** `GET /leaderboard?track=…&car=…` answers with the 20 fastest players, and with the line of the player who asks. One SQL query numbers all laps with the current versions from fast to slow (`row_number()`), and keeps the first 20 and the own one. With equal times, the earlier lap is ahead. Guests can look too, but have no rank. The answer contains only rank, public id, nickname and time.
+
+**Game.** `src/menu/leaderboard.ts` is the panel on the right of the menu, and `src/online/server.ts` is the only file that talks to the server.
+
+- The game waits 0.2 seconds before it asks, so going quickly through the menu causes one question instead of many.
+- Choosing something else cancels the question on its way. A late answer can never replace a newer one.
+- Nicknames are shown with `textContent`, so a nickname can never run as code.
+- Nothing in the game waits for the server. If it cannot be reached, the panel says so and offers to try again.
+
+**Switching it on.** The panel only exists if the build knows the server through `VITE_API_URL`. `.env.development` sets it for `npm run dev`. The finished build has no address yet, so the public game stays as it was.
+
+### Accounts
+
+**Signing in.**
+
+1. The player clicks "Sign in". Only now is Google's script loaded, so Google learns nothing about players who never sign in.
+2. Google confirms on its own page who the player is, and gives the game a signed proof. The game never sees a password.
+3. The game sends the proof to `POST /sign-in`. The server checks the signature, the age, and that the proof was made for this game (`server/src/google.ts`).
+4. New players choose a nickname. Nothing is saved before that.
+5. The server answers with a random sign-in key. The game keeps it in the browser and sends it along with every request.
+
+There are no cookies, because the game and the server have different addresses, and some browsers block cookies between them.
+
+**Stored about a player:** Google's account number, the nickname, the date of joining, and the best laps. Google's proof also contains the name, email and picture, but the server does not store or log them.
+
+| Request | What it does |
+|---|---|
+| `POST /sign-in` | Signs in, or asks for a nickname |
+| `POST /sign-out` | Makes this one key useless |
+| `GET /me` | The own id and nickname |
+| `PATCH /me` | Changes the nickname |
+| `DELETE /me` | Deletes the player with all keys and laps |
+
+No request names a player. It is always the owner of the key, so nobody can change the account of others.
+
+**Nicknames** have 3 to 16 letters, numbers, `_` or `-`, and every nickname exists once. "Max" and "max" count as the same. There is no filter for rude names.
+
+**Sending laps.** `src/online/account.ts` sends every best lap the server has not seen: after signing in, after a new best lap, and whenever the menu opens. Laps are sent one after the other. If the server is down, they stay in the browser and are tried again. Driving never waits for this.
+
+**The ID of the game at Google** is not a secret. It stands in `.env.development` for the game and in `server/.env` for the server, and both must be the same.
+
+### Online ghosts
+
+A click on a time in the leaderboard chooses that ghost. `GET /ghost?track=…&car=…&player=…` hands out the recording of any player, also to guests. `src/online/rival.ts` then drives it again, exactly like an own saved ghost, and only uses it if the time is the promised one.
+
+Until the ghost is there, everything stays as it was, so "Drive" never waits. Another track or car takes the ghost away, because it belongs to this track and this car. A new own best lap is saved, but does not replace the chosen ghost.
+
+### Challenge links
+
+"Copy challenge link" makes a link such as `…/ghost-lap/?track=first-track&car=ember&player=…`. It appears once the player has a time on this leaderboard. The link names the player and not a lap, so it always leads to their newest best lap.
+
+`src/online/challenge.ts` reads the link when the page opens. An unknown track or car opens the normal game. If the player deleted the account, or the server cannot be reached, the panel says so and the game works as usual.
+
+### Online
+
+| Part | Host | Settings |
+|---|---|---|
+| Game | GitHub Pages | `.github/workflows/deploy.yml` |
+| Server | Render, free plan | `render.yaml` |
+| Database | Neon, free plan | none in the project |
+
+After a push to main, GitHub runs the tests. If they pass, the game is published, and Render starts the new server.
+
+**The secret.** The address of the database contains its password. It only stands in Render's settings, never in Git.
+
+**Sleep.** The free server stops after 15 minutes without visitors and needs about a minute to start again. The database also sleeps. That is why nothing in the game waits for them.
+
+**Addresses of visitors.** Every request reaches the server through the host's computers, so all visitors seem to have the same address. The real one is in the `X-Forwarded-For` list. `PROXIES` says how many entries at the end of that list the host wrote. Everything before them could be made up by the visitor.

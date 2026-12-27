@@ -1,7 +1,7 @@
+import { boostPower } from "@ghost-lap/simulation/boost";
+import type { Gate, Track } from "@ghost-lap/simulation/track";
+import type { CarState, Point } from "@ghost-lap/simulation/types";
 import { GHOST, NIGHT } from "../config";
-import { boostPower } from "../simulation/boost";
-import type { Gate, Track } from "../simulation/track";
-import type { CarState, Point } from "../simulation/types";
 import type { CarLook } from "./car";
 import { drawDisc } from "./checkpoints";
 import type { ViewArea } from "./grid";

@@ -1,8 +1,8 @@
-import { BOOST, DRIVING, type Driving } from "../src/config";
-import { startRace, stepRace, type RaceState } from "../src/simulation/race";
-import type { LapEvent } from "../src/simulation/lap";
-import type { Track } from "../src/simulation/track";
-import type { CarInput } from "../src/simulation/types";
+import { BOOST, DRIVING, type Driving } from "@ghost-lap/simulation/config";
+import { startRace, stepRace, type RaceState } from "@ghost-lap/simulation/race";
+import type { LapEvent } from "@ghost-lap/simulation/lap";
+import type { Track } from "@ghost-lap/simulation/track";
+import type { CarInput } from "@ghost-lap/simulation/types";
 
 /** Difference between two angles, from -PI to PI. */
 function angleBetween(from: number, to: number): number {

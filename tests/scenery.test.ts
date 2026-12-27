@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { buildTrack } from "@ghost-lap/simulation/track";
+import { FIRST_TRACK } from "@ghost-lap/simulation/tracks/firstTrack";
 import { PLANTING, WORLD } from "../src/config";
 import { distanceToRoad, placeProps } from "../src/render/scenery";
-import { buildTrack } from "../src/simulation/track";
-import { FIRST_TRACK } from "../src/simulation/tracks/firstTrack";
 
 const track = buildTrack(FIRST_TRACK);
 

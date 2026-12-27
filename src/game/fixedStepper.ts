@@ -1,4 +1,5 @@
-import { MAX_FRAME_TIME, STEP_TIME } from "../config";
+import { STEP_TIME } from "@ghost-lap/simulation/config";
+import { MAX_FRAME_TIME } from "../config";
 
 /**
  * Decides how many simulation steps to run for each screen frame.

@@ -184,6 +184,243 @@
   opacity: 0.8;
 }
 
+/* On the right, so the parked car stays visible between the menu and this panel. */
+#leaderboard {
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: 300px;
+  padding: 28px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(18, 48, 58, 0.94);
+  color: #f7ead0;
+  font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+}
+
+#leaderboard h2,
+#leaderboard p,
+#leaderboard ol {
+  margin: 0;
+  padding: 0;
+}
+
+#leaderboard h2 {
+  font-size: 26px;
+  line-height: 1;
+}
+
+#leaderboard .about {
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+/* Only the list scrolls, so the line for signing in is always visible. */
+#leaderboard ol {
+  margin-top: 10px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+#leaderboard li {
+  font-size: 16px;
+  border-radius: 6px;
+}
+
+#leaderboard li button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  width: 100%;
+  padding: 3px 6px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  border-color: transparent;
+  border-radius: 6px;
+}
+
+#leaderboard li button:hover {
+  border-color: rgba(247, 234, 208, 0.5);
+}
+
+/* The ghost to race. */
+#leaderboard li button[aria-pressed="true"] {
+  border-color: #ff6b35;
+}
+
+#leaderboard li span:first-child {
+  text-align: right;
+  opacity: 0.7;
+}
+
+/* Very wide nicknames end with dots instead of pushing the time out. */
+#leaderboard li span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The record to beat. */
+#leaderboard li:first-child {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#leaderboard .me {
+  color: #12303a;
+  background: #f7ead0;
+}
+
+/* The own line, if it is further down than the last one shown. In small windows it stays visible while scrolling. */
+#leaderboard .below {
+  position: sticky;
+  bottom: 0;
+  margin-top: 12px;
+}
+
+#leaderboard .message {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+#leaderboard button,
+#account button {
+  padding: 8px 14px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 2px solid rgba(247, 234, 208, 0.5);
+  border-radius: 8px;
+}
+
+#leaderboard .rival {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffd23f;
+}
+
+#leaderboard .rival:empty {
+  display: none;
+}
+
+#leaderboard .retry,
+#leaderboard .copy {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+#leaderboard .account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding: 10px 0 0 8px;
+  font-size: 16px;
+}
+
+#leaderboard .account button {
+  padding: 5px 12px;
+}
+
+#account {
+  box-sizing: border-box;
+  width: min(380px, 100vw);
+  padding: 26px 28px;
+  background: #12303a;
+  color: #f7ead0;
+  font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  border: 0;
+  border-radius: 12px;
+}
+
+#account::backdrop {
+  background: rgba(10, 26, 32, 0.6);
+}
+
+#account h2 {
+  margin: 0 0 12px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+#account [data-page] {
+  display: grid;
+  gap: 10px;
+}
+
+#account [data-page][hidden] {
+  display: none;
+}
+
+#account p {
+  margin: 0;
+}
+
+/* Keeps its place while Google's button is loading. */
+#account .google {
+  min-height: 44px;
+  margin-top: 4px;
+  color-scheme: light;
+}
+
+#account input {
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 20px;
+  color: #12303a;
+  background: #f7ead0;
+  border: 0;
+  border-radius: 8px;
+}
+
+#account .main {
+  color: #12303a;
+  font-weight: 700;
+  background: #ff6b35;
+  border-color: #ff6b35;
+}
+
+#account .delete-now {
+  color: #12303a;
+  font-weight: 700;
+  background: #ff8f7a;
+  border-color: #ff8f7a;
+}
+
+#account button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+#account .message {
+  min-height: 1.4em;
+  margin: 12px 0;
+  color: #ffd23f;
+}
+
+#account input:focus-visible,
+#account button:focus-visible,
+#leaderboard button:focus-visible {
+  outline: 3px solid #ffd23f;
+  outline-offset: 2px;
+}
+
+#leaderboard [hidden],
+#leaderboard[hidden] {
+  display: none;
+}
+
+/* No space for both panels. */
+@media (max-width: 760px) {
+  #leaderboard {
+    display: none;
+  }
+}
+
 /* Covers everything on phones and tablets. Other screens never see it. */
 #phone-message {
   display: none;

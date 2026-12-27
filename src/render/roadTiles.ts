@@ -1,5 +1,5 @@
+import type { Track } from "@ghost-lap/simulation/track";
 import { WORLD } from "../config";
-import type { Track } from "../simulation/track";
 import type { ViewArea } from "./grid";
 import { makeCanvas } from "./paint";
 import { buildRoadPieces, drawRoad, makeAsphalt } from "./road";

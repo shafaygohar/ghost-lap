@@ -3,11 +3,19 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "workspaces": [
+    "packages/*",
+    "server"
+  ],
   "scripts": {
     "dev": "vite",
+    "server": "npm run dev -w server",
     "test": "vitest run",
-    "check": "tsc --noEmit && tsc --noEmit -p tsconfig.sim.json",
+    "check": "tsc --noEmit && tsc --noEmit -p packages/simulation && tsc --noEmit -p server",
     "build": "npm run check && vite build"
+  },
+  "dependencies": {
+    "@ghost-lap/simulation": "*"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

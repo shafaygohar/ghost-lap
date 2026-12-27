@@ -1,4 +1,4 @@
-import { CAR, DRIVING } from "../config";
+import { DRIVING, START_HEADING } from "./config.ts";
 
 /** A place in the world, in metres. */
 export interface Point {
@@ -39,7 +39,7 @@ export const START_STATE: CarState = {
   y: 0,
   vx: 0,
   vy: 0,
-  heading: CAR.startHeading,
+  heading: START_HEADING,
   grip: DRIVING.grip,
   boost: 0,
 };

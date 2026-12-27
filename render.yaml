@@ -1,0 +1,36 @@
+# Tells Render how to run the server. Render reads this file from GitHub.
+services:
+  - type: web
+    name: ghost-lap-server
+    runtime: node
+    plan: free
+    region: oregon # Close to the database. Cannot be changed later.
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start -w server
+    # A new version only goes online after the tests on GitHub passed.
+    autoDeployTrigger: checksPass
+    # Changes to the game alone do not restart the server.
+    buildFilter:
+      paths:
+        - server/src/**
+        - server/package.json
+        - packages/**
+        - package.json
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: 26.15.1
+      # Lets requests from outside in. Render chooses the port itself.
+      - key: HOST
+        value: 0.0.0.0
+      # How many of Render's computers a request passes on its way to the server.
+      - key: PROXIES
+        value: 1
+      - key: GAME_ADDRESS
+        value: https://shafaygohar.github.io
+      - key: GOOGLE_CLIENT_ID
+        value: 761532159667-sklffq0061taehpibgml9ut9qsnbo4n9.apps.googleusercontent.com
+      # Secret. Render asks for it once, and it is never written into this file.
+      - key: DATABASE_URL
+        sync: false

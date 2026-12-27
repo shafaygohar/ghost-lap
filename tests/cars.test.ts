@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { DRIVING } from "@ghost-lap/simulation/config";
+import { steeringStrength } from "@ghost-lap/simulation/steering";
+import { step } from "@ghost-lap/simulation/step";
+import type { CarInput, CarState } from "@ghost-lap/simulation/types";
+import { buildTrack } from "@ghost-lap/simulation/track";
 import { CARS } from "../src/cars";
 import { COURSES } from "../src/courses";
-import { DRIVING } from "../src/config";
-import { steeringStrength } from "../src/simulation/steering";
-import { step } from "../src/simulation/step";
-import type { CarInput, CarState } from "../src/simulation/types";
-import { buildTrack } from "../src/simulation/track";
 import { robotDrive } from "./testDriver";
 
 const [ember, needle, gecko] = CARS;

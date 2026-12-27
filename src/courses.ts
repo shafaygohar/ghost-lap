@@ -1,9 +1,9 @@
+import type { TrackData } from "@ghost-lap/simulation/track";
+import { CANYON_TRACK } from "@ghost-lap/simulation/tracks/canyon";
+import { DOCKS_TRACK } from "@ghost-lap/simulation/tracks/docks";
+import { FIRST_TRACK } from "@ghost-lap/simulation/tracks/firstTrack";
+import { PINES_TRACK } from "@ghost-lap/simulation/tracks/pines";
 import { AUTUMN, CANYON, DOCKS, PINES, type Theme } from "./render/themes";
-import type { TrackData } from "./simulation/track";
-import { CANYON_TRACK } from "./simulation/tracks/canyon";
-import { DOCKS_TRACK } from "./simulation/tracks/docks";
-import { FIRST_TRACK } from "./simulation/tracks/firstTrack";
-import { PINES_TRACK } from "./simulation/tracks/pines";
 
 /** One entry in the menu: a track together with its name and its look. */
 export interface Course {

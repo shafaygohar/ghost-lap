@@ -1,5 +1,5 @@
+import type { LapEvent } from "@ghost-lap/simulation/lap";
 import { SOUND, type EngineVoice } from "../config";
-import type { LapEvent } from "../simulation/lap";
 import * as effects from "./effects";
 import { Engine } from "./engine";
 import { Music } from "./music";

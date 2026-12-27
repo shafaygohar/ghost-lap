@@ -1,5 +1,5 @@
+import { clamp } from "@ghost-lap/simulation/math";
 import { SKID, SOUND } from "../config";
-import { clamp } from "../simulation/math";
 
 /** How loud the tyres screech, from 0 to 1. It starts together with the smoke and skid marks. */
 export function screechAmount(sidewaysSpeed: number): number {

@@ -1,10 +1,10 @@
-import { STEPS_PER_SECOND, type Driving } from "../config";
+import { STEPS_PER_SECOND, type Driving } from "@ghost-lap/simulation/config";
+import type { LapEvent } from "@ghost-lap/simulation/lap";
+import { startRace, stepRace, type RaceState } from "@ghost-lap/simulation/race";
+import type { Track } from "@ghost-lap/simulation/track";
+import type { CarInput, CarState } from "@ghost-lap/simulation/types";
+import { unpackKeys } from "@ghost-lap/simulation/recording";
 import { interpolate } from "../render/interpolate";
-import type { LapEvent } from "../simulation/lap";
-import { startRace, stepRace, type RaceState } from "../simulation/race";
-import type { Track } from "../simulation/track";
-import type { CarInput, CarState } from "../simulation/types";
-import { unpackKeys } from "./recording";
 import { TrackProgress } from "./trackProgress";
 
 /** One finished lap, with everything needed to drive it again. */

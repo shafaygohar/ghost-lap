@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DRIVING } from "../src/config";
-import { steerDirection, steeringStrength } from "../src/simulation/steering";
+import { DRIVING } from "@ghost-lap/simulation/config";
+import { steerDirection, steeringStrength } from "@ghost-lap/simulation/steering";
 
 describe("steeringStrength", () => {
   it("is 0 when the car is parked", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { START_STATE } from "@ghost-lap/simulation/types";
 import { VIEW } from "../src/config";
 import { Camera, lookAheadTarget } from "../src/render/camera";
-import { START_STATE } from "../src/simulation/types";
 
 describe("lookAheadTarget", () => {
   it("is 0 when the car is not moving", () => {

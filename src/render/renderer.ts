@@ -1,7 +1,7 @@
+import type { Track } from "@ghost-lap/simulation/track";
+import type { CarState, Point } from "@ghost-lap/simulation/types";
 import { SCREEN, VIEW, WORLD } from "../config";
 import type { LapBoard } from "../game/lapBoard";
-import type { Track } from "../simulation/track";
-import type { CarState, Point } from "../simulation/types";
 import { drawBoostPads } from "./boostPads";
 import { CarPicture, type CarLook } from "./car";
 import type { CarStyle } from "./carStyles";

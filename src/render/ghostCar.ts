@@ -1,5 +1,5 @@
+import type { CarState } from "@ghost-lap/simulation/types";
 import { GHOST, VIEW } from "../config";
-import type { CarState } from "../simulation/types";
 import { CarPicture, type CarLook } from "./car";
 import type { CarStyle } from "./carStyles";
 import { makeCanvas } from "./paint";

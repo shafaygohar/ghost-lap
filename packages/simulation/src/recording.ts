@@ -1,5 +1,5 @@
-import { GHOST } from "../config";
-import type { CarInput } from "../simulation/types";
+import { MAX_RUN_STEPS } from "./config.ts";
+import type { CarInput } from "./types.ts";
 
 // A recording is the keys that were held in every step, not positions or video.
 // The simulation is repeatable, so the same keys always give the same drive.
@@ -39,7 +39,7 @@ export class Recorder {
 
   addStep(keys: number): void {
     this.steps++;
-    if (this.steps > GHOST.maxSteps) {
+    if (this.steps > MAX_RUN_STEPS) {
       return;
     }
     const last = this.runs.length - 2;
@@ -57,7 +57,7 @@ export class Recorder {
 
   /** The compressed run so far, or null if it became too long. */
   get recording(): readonly number[] | null {
-    return this.steps > GHOST.maxSteps ? null : this.runs;
+    return this.steps > MAX_RUN_STEPS ? null : this.runs;
   }
 }
 
@@ -73,7 +73,7 @@ export function restoreKeys(recording: unknown): number[] | null {
     const count = recording[i + 1];
     const valid = Number.isInteger(value) && value >= 0 && value < 32 && Number.isInteger(count) && count > 0;
     // The length is checked before adding, so a huge false count cannot fill the memory.
-    if (!valid || keys.length + count > GHOST.maxSteps) {
+    if (!valid || keys.length + count > MAX_RUN_STEPS) {
       return null;
     }
     for (let n = 0; n < count; n++) {
@@ -81,4 +81,11 @@ export function restoreKeys(recording: unknown): number[] | null {
     }
   }
   return keys;
+}
+
+/** Compresses the keys of a whole run at once. Gives null if the run is too long. */
+export function compressKeys(keys: readonly number[]): readonly number[] | null {
+  const recorder = new Recorder();
+  keys.forEach((key) => recorder.addStep(key));
+  return recorder.recording;
 }

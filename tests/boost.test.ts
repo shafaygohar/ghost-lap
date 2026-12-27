@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { BOOST, DRIVING, GECKO_DRIVING, NEEDLE_DRIVING, STEPS_PER_SECOND } from "../src/config";
-import { BOOST_STEPS, boostPower, isOnBoostPad } from "../src/simulation/boost";
-import { NO_LAP } from "../src/simulation/lap";
-import { stepRace, type RaceState } from "../src/simulation/race";
-import { step } from "../src/simulation/step";
-import { buildTrack } from "../src/simulation/track";
-import { CANYON_TRACK } from "../src/simulation/tracks/canyon";
-import { DOCKS_TRACK } from "../src/simulation/tracks/docks";
-import { FIRST_TRACK } from "../src/simulation/tracks/firstTrack";
-import { PINES_TRACK } from "../src/simulation/tracks/pines";
-import { START_STATE, type CarInput, type CarState } from "../src/simulation/types";
+import { BOOST, DRIVING, GECKO_DRIVING, NEEDLE_DRIVING, STEPS_PER_SECOND } from "@ghost-lap/simulation/config";
+import { BOOST_STEPS, boostPower, isOnBoostPad } from "@ghost-lap/simulation/boost";
+import { NO_LAP } from "@ghost-lap/simulation/lap";
+import { stepRace, type RaceState } from "@ghost-lap/simulation/race";
+import { step } from "@ghost-lap/simulation/step";
+import { buildTrack } from "@ghost-lap/simulation/track";
+import { CANYON_TRACK } from "@ghost-lap/simulation/tracks/canyon";
+import { DOCKS_TRACK } from "@ghost-lap/simulation/tracks/docks";
+import { FIRST_TRACK } from "@ghost-lap/simulation/tracks/firstTrack";
+import { PINES_TRACK } from "@ghost-lap/simulation/tracks/pines";
+import { START_STATE, type CarInput, type CarState } from "@ghost-lap/simulation/types";
 
 const ACCELERATE: CarInput = { accelerate: true, brake: false, left: false, right: false, handbrake: false };
 const BRAKE: CarInput = { ...ACCELERATE, accelerate: false, brake: true };

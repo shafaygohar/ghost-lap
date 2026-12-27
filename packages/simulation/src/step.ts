@@ -1,9 +1,9 @@
-import { BOOST, DRIVING, STEP_TIME, type Driving } from "../config";
-import { boostPower } from "./boost";
-import { clamp, moveToward } from "./math";
-import { steerDirection, steeringStrength } from "./steering";
-import { cos, sin } from "./trig";
-import type { CarInput, CarState, Surface } from "./types";
+import { BOOST, DRIVING, STEP_TIME, type Driving } from "./config.ts";
+import { boostPower } from "./boost.ts";
+import { clamp, moveToward } from "./math.ts";
+import { steerDirection, steeringStrength } from "./steering.ts";
+import { cos, sin } from "./trig.ts";
+import type { CarInput, CarState, Surface } from "./types.ts";
 
 /**
  * Moves the car forward in time by one step.

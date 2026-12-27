@@ -1,4 +1,5 @@
-import { BOOST, SOUND } from "../config";
+import { BOOST } from "@ghost-lap/simulation/config";
+import { SOUND } from "../config";
 import { keyToPitch, playNoise, playNote } from "./notes";
 
 /** Plays piano keys one after another, a fixed time apart. */

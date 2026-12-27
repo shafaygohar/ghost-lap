@@ -1,4 +1,4 @@
-import { DRIVING, type Driving } from "../config";
+import { DRIVING, type Driving } from "./config.ts";
 
 /**
  * Turns the two steering keys into one number:

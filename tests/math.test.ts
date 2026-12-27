@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clamp, moveToward } from "../src/simulation/math";
-import { cos, sin } from "../src/simulation/trig";
+import { clamp, moveToward } from "@ghost-lap/simulation/math";
+import { cos, sin } from "@ghost-lap/simulation/trig";
 
 describe("clamp", () => {
   it("keeps a value that is already in range", () => {

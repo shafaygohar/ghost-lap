@@ -1,6 +1,6 @@
+import type { Track } from "@ghost-lap/simulation/track";
+import type { Point } from "@ghost-lap/simulation/types";
 import { VIEW, WORLD } from "../config";
-import type { Track } from "../simulation/track";
-import type { Point } from "../simulation/types";
 import type { ViewArea } from "./grid";
 import { makeCanvas, makeRandom } from "./paint";
 import { PALETTE } from "./palette";

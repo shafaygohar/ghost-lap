@@ -1,4 +1,4 @@
-import type { CarInput } from "../simulation/types";
+import type { CarInput } from "@ghost-lap/simulation/types";
 
 /** Keys the game uses. The browser must not also scroll the page with them. */
 const GAME_KEYS = [

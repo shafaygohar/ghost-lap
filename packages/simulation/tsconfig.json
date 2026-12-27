@@ -1,0 +1,11 @@
+{
+  // Checks the simulation with all browser and Node types removed (no "DOM" in lib).
+  // Using the canvas, window, keyboard or a file in here becomes a type error.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    // Node runs these files directly by leaving out the types. This forbids syntax where that cannot work.
+    "erasableSyntaxOnly": true
+  },
+  "include": ["src"]
+}

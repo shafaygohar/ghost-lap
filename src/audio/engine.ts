@@ -1,5 +1,5 @@
+import { clamp } from "@ghost-lap/simulation/math";
 import { SOUND, type EngineVoice } from "../config";
-import { clamp } from "../simulation/math";
 
 /**
  * Chooses the gear for a speed. speedPart is 0 when parked and 1 at top speed.

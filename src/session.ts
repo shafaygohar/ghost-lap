@@ -1,10 +1,16 @@
+import { STEPS_PER_SECOND } from "@ghost-lap/simulation/config";
+import { packKeys, Recorder } from "@ghost-lap/simulation/recording";
+import { lapTime, type LapEvent } from "@ghost-lap/simulation/lap";
+import { startRace, stepRace, type RaceState } from "@ghost-lap/simulation/race";
+import { steerDirection } from "@ghost-lap/simulation/steering";
+import { buildTrack, type Track } from "@ghost-lap/simulation/track";
+import type { CarInput, CarState } from "@ghost-lap/simulation/types";
 import type { Car } from "./cars";
-import { GHOST, STEPS_PER_SECOND } from "./config";
+import { GHOST } from "./config";
 import type { Course } from "./courses";
 import { FixedStepper } from "./game/fixedStepper";
 import { Ghost, LapWatcher, replayRun, type GhostLap } from "./game/ghost";
-import { LapBoard } from "./game/lapBoard";
-import { packKeys, Recorder } from "./game/recording";
+import { formatTime, LapBoard } from "./game/lapBoard";
 import { loadBestLap, loadLap, saveBestLap } from "./game/storage";
 import { Camera } from "./render/camera";
 import type { CarLook } from "./render/car";
@@ -12,11 +18,6 @@ import { interpolate } from "./render/interpolate";
 import type { Scene } from "./render/renderer";
 import { SkidMarks } from "./render/skidMarks";
 import { Smoke } from "./render/smoke";
-import { lapTime, type LapEvent } from "./simulation/lap";
-import { startRace, stepRace, type RaceState } from "./simulation/race";
-import { steerDirection } from "./simulation/steering";
-import { buildTrack, type Track } from "./simulation/track";
-import type { CarInput, CarState } from "./simulation/types";
 
 /** Everything that belongs to driving one car on one track. Another car or track gets a new session. */
 export class Session {
@@ -42,6 +43,8 @@ export class Session {
   private ownLap: GhostLap | null = null;
   /** Whose ghost to race. */
   private rival: Car;
+  /** True while racing another player. Then an own best lap does not become the ghost. */
+  private racingOnline = false;
   private ghost: Ghost | null = null;
   /** Milliseconds behind the ghost. Negative means ahead. */
   private gap = 0;
@@ -70,10 +73,19 @@ export class Session {
     this.ghost?.restart();
   }
 
-  /** Starts a new run against the ghost of this car, if it has one on this track. */
-  raceAgainst(rival: Car): void {
+  /**
+   * Starts a new run against the own ghost of this car, if it has one on this track.
+   * With onlineLap, it races that lap of another player instead.
+   */
+  raceAgainst(rival: Car, onlineLap: GhostLap | null = null): void {
     this.restart();
     this.rival = rival;
+    this.racingOnline = onlineLap !== null;
+    if (onlineLap !== null) {
+      this.setGhost(onlineLap);
+      this.board.show(`BEAT ${formatTime(onlineLap.time)}`, true);
+      return;
+    }
     if (rival === this.car && this.ownLap !== null) {
       this.setGhost(this.ownLap);
       return;
@@ -134,7 +146,7 @@ export class Session {
         this.board.show("NEW BEST, BUT NOT SAVED", true);
       }
       this.ownLap = finishedLap;
-      if (this.rival === this.car) {
+      if (this.rival === this.car && !this.racingOnline) {
         this.setGhost(finishedLap);
       }
     }

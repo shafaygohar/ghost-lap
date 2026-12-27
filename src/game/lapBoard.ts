@@ -1,5 +1,5 @@
+import type { LapEvent } from "@ghost-lap/simulation/lap";
 import { SCREEN } from "../config";
-import type { LapEvent } from "../simulation/lap";
 
 /** The lap to beat. Times are in milliseconds. */
 export interface BestLap {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { NO_LAP, stepLap, type LapEvent, type LapState } from "../src/simulation/lap";
-import { startRace, stepRace } from "../src/simulation/race";
-import { buildTrack, type Gate, type Track } from "../src/simulation/track";
-import { FIRST_TRACK } from "../src/simulation/tracks/firstTrack";
-import type { Point } from "../src/simulation/types";
+import { NO_LAP, stepLap, type LapEvent, type LapState } from "@ghost-lap/simulation/lap";
+import { startRace, stepRace } from "@ghost-lap/simulation/race";
+import { buildTrack, type Gate, type Track } from "@ghost-lap/simulation/track";
+import { FIRST_TRACK } from "@ghost-lap/simulation/tracks/firstTrack";
+import type { Point } from "@ghost-lap/simulation/types";
 import { robotDrive } from "./testDriver";
 
 const track = buildTrack(FIRST_TRACK);

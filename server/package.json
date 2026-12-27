@@ -1,0 +1,23 @@
+{
+  "name": "@ghost-lap/server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --env-file=.env --watch src/main.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.1",
+    "@ghost-lap/simulation": "*",
+    "fastify": "^5.12.10",
+    "google-auth-library": "^11.4.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1"
+  }
+}

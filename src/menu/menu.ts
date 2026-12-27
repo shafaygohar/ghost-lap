@@ -1,22 +1,24 @@
+import type { Driving } from "@ghost-lap/simulation/config";
+import { steeringStrength } from "@ghost-lap/simulation/steering";
+import { buildTrack, type Track } from "@ghost-lap/simulation/track";
+import { START_STATE } from "@ghost-lap/simulation/types";
 import type { Car } from "../cars";
-import type { Driving } from "../config";
 import type { Course } from "../courses";
 import { formatTime } from "../game/lapBoard";
 import { loadLap, type SavedLap } from "../game/storage";
 import { CarPicture } from "../render/car";
 import { makeCanvas } from "../render/paint";
 import { toKmh } from "../render/units";
-import { steeringStrength } from "../simulation/steering";
-import { buildTrack, type Track } from "../simulation/track";
-import { START_STATE } from "../simulation/types";
+import type { GhostLap } from "../game/ghost";
+import type { Leaderboard } from "./leaderboard";
 
 /** What the menu asks the game to do. */
 interface MenuActions {
   selectTrack: (index: number) => void;
   selectCar: (index: number) => void;
   selectGhost: () => void;
-  /** Rival is the car whose ghost to race. */
-  drive: (rival: number) => void;
+  /** Rival is the car whose ghost to race. OnlineLap is there if it is the ghost of another player. */
+  drive: (rival: number, onlineLap: GhostLap | null) => void;
 }
 
 /** The menu for choosing a track and a car. It is made of normal HTML, so buttons and focus work by themselves. */
@@ -25,6 +27,8 @@ export class Menu {
   private readonly courses: Course[];
   private readonly cars: Car[];
   private readonly actions: MenuActions;
+  /** Null if the game has no server. */
+  private readonly leaderboard: Leaderboard | null;
   private readonly trackButtons: HTMLButtonElement[];
   private readonly carButtons: HTMLButtonElement[];
   private readonly ghostButtons: HTMLButtonElement[];
@@ -33,11 +37,18 @@ export class Menu {
   /** The car whose ghost to race. */
   private rival = 0;
 
-  constructor(element: HTMLElement, courses: Course[], cars: Car[], actions: MenuActions) {
+  constructor(
+    element: HTMLElement,
+    courses: Course[],
+    cars: Car[],
+    actions: MenuActions,
+    leaderboard: Leaderboard | null,
+  ) {
     this.element = element;
     this.courses = courses;
     this.cars = cars;
     this.actions = actions;
+    this.leaderboard = leaderboard;
 
     this.trackButtons = courses.map(makeTrackButton);
     this.carButtons = cars.map(makeCarButton);
@@ -46,14 +57,21 @@ export class Menu {
     this.carButtons.forEach((button, index) => button.addEventListener("click", () => this.selectCar(index)));
     this.ghostButtons.forEach((button, index) => button.addEventListener("click", () => this.selectGhost(index)));
     for (const button of [...this.trackButtons, ...this.carButtons]) {
-      button.addEventListener("dblclick", () => actions.drive(this.rival));
+      button.addEventListener("dblclick", () => this.drive());
     }
 
     element.querySelector(".tracks")!.append(...this.trackButtons);
     element.querySelector(".cars")!.append(...this.carButtons);
     element.querySelector(".ghosts")!.append(...this.ghostButtons);
-    element.querySelector(".drive")!.addEventListener("click", () => actions.drive(this.rival));
+    element.querySelector(".drive")!.addEventListener("click", () => this.drive());
     element.addEventListener("keydown", (event) => this.handleKey(event));
+  }
+
+  /** Chooses a track and a car before the menu opens for the first time. */
+  startWith(track: number, car: number): void {
+    this.track = track;
+    this.car = car;
+    this.rival = car;
   }
 
   get isOpen(): boolean {
@@ -64,11 +82,35 @@ export class Menu {
     this.element.hidden = false;
     this.showSavedLaps();
     this.markSelected();
+    this.focus();
+  }
+
+  /** Lets the menu react to the keys. */
+  focus(): void {
     this.trackButtons[this.track].focus();
   }
 
   close(): void {
     this.element.hidden = true;
+    this.leaderboard?.hide();
+  }
+
+  /** Shows that the ghost of another player was chosen or taken away. */
+  showOnlineRival(): void {
+    this.markSelected();
+    if (this.leaderboard?.rival) {
+      this.actions.selectGhost();
+      this.focus();
+    }
+  }
+
+  private drive(): void {
+    const online = this.leaderboard?.rival ?? null;
+    if (online === null) {
+      this.actions.drive(this.rival, null);
+    } else {
+      this.actions.drive(this.car, online.lap); // The leaderboard always shows the chosen car.
+    }
   }
 
   private selectTrack(index: number): void {
@@ -94,8 +136,9 @@ export class Menu {
   }
 
   private selectGhost(index: number): void {
-    if (index !== this.rival) {
+    if (index !== this.rival || this.leaderboard?.rival) {
       this.rival = index;
+      this.leaderboard?.clearRival();
       this.actions.selectGhost();
     }
     this.markSelected();
@@ -130,7 +173,7 @@ export class Menu {
     } else if (event.code === "KeyG") {
       this.selectNextGhost();
     } else if (event.code === "Enter" && !event.repeat) {
-      this.actions.drive(this.rival);
+      this.drive();
     } else {
       return;
     }
@@ -145,13 +188,15 @@ export class Menu {
     this.carButtons.forEach((button, index) => {
       button.setAttribute("aria-pressed", String(index === this.car));
     });
+    const racingOnline = Boolean(this.leaderboard?.rival);
     this.ghostButtons.forEach((button, index) => {
-      button.setAttribute("aria-pressed", String(index === this.rival));
+      button.setAttribute("aria-pressed", String(index === this.rival && !racingOnline));
     });
   }
 
-  /** Shows the best laps of the chosen car, and the ghosts of all cars on the chosen track. */
+  /** Shows the best laps of the chosen car, the ghosts of all cars on the chosen track, and the leaderboard. */
   private showSavedLaps(): void {
+    this.leaderboard?.show(this.courses[this.track], this.cars[this.car]);
     this.courses.forEach(({ data }, index) => {
       const saved = loadLap(data, this.cars[this.car]);
       this.trackButtons[index].querySelector(".best")!.textContent = describeLap(saved);

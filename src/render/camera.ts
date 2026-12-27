@@ -1,5 +1,5 @@
+import type { CarState, Point } from "@ghost-lap/simulation/types";
 import { VIEW } from "../config";
-import type { CarState, Point } from "../simulation/types";
 import { lerp } from "./interpolate";
 
 /**

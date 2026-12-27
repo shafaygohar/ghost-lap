@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { START_STATE } from "@ghost-lap/simulation/types";
 import { SKID } from "../src/config";
 import { SkidMarks } from "../src/render/skidMarks";
-import { START_STATE } from "../src/simulation/types";
 
 /** Counts the lines drawn, using a fake canvas that only listens. */
 function countMarks(skidMarks: SkidMarks): number {

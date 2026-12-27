@@ -1,6 +1,6 @@
+import type { Track } from "@ghost-lap/simulation/track";
+import type { Point } from "@ghost-lap/simulation/types";
 import { SCREEN } from "../config";
-import type { Track } from "../simulation/track";
-import type { Point } from "../simulation/types";
 import { drawDisc } from "./checkpoints";
 import { fillPanel } from "./hud";
 import { PALETTE } from "./palette";

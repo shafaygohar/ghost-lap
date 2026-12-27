@@ -1,0 +1,11 @@
+{
+  // The server runs in Node, so it knows Node but nothing about browsers.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    // Node runs these files directly by leaving out the types. This forbids syntax where that cannot work.
+    "erasableSyntaxOnly": true
+  },
+  "include": ["src", "tests"]
+}

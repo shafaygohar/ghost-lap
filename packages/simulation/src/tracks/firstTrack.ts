@@ -1,4 +1,4 @@
-import type { TrackData } from "../track";
+import type { TrackData } from "../track.ts";
 
 /** The first circuit. The car starts by driving up the screen, then goes round clockwise. */
 export const FIRST_TRACK: TrackData = {

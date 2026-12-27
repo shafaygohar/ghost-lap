@@ -1,4 +1,4 @@
-import type { TrackData } from "../track";
+import type { TrackData } from "../track.ts";
 
 /** A twisty night circuit through snowy woods. It turns left first. */
 export const PINES_TRACK: TrackData = {

@@ -1,7 +1,7 @@
+import { clamp } from "@ghost-lap/simulation/math";
+import type { Track } from "@ghost-lap/simulation/track";
+import type { Point } from "@ghost-lap/simulation/types";
 import { GHOST } from "../config";
-import { clamp } from "../simulation/math";
-import type { Track } from "../simulation/track";
-import type { Point } from "../simulation/types";
 
 /**
  * Measures how far along the track a car is, counted in points of the centre line:

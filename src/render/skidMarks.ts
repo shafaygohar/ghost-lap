@@ -1,6 +1,6 @@
+import { cos, sin } from "@ghost-lap/simulation/trig";
+import type { CarState, Point } from "@ghost-lap/simulation/types";
 import { CAR, SKID } from "../config";
-import { cos, sin } from "../simulation/trig";
-import type { CarState, Point } from "../simulation/types";
 import type { ViewArea } from "./grid";
 import { sidewaysSpeed } from "./hud";
 

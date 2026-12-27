@@ -1,7 +1,7 @@
+import { boostPower } from "@ghost-lap/simulation/boost";
+import { clamp } from "@ghost-lap/simulation/math";
+import type { CarState } from "@ghost-lap/simulation/types";
 import { CAR, WORLD } from "../config";
-import { boostPower } from "../simulation/boost";
-import { clamp } from "../simulation/math";
-import type { CarState } from "../simulation/types";
 import { sidewaysSpeed } from "./hud";
 import type { CarStyle } from "./carStyles";
 import { drawBeam, paintBeam } from "./light";

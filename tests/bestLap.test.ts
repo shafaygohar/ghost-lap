@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LAP_RULES_VERSION, SCREEN } from "../src/config";
+import { LAP_RULES_VERSION } from "@ghost-lap/simulation/config";
+import { SCREEN } from "../src/config";
 import { formatGap, formatTime, LapBoard } from "../src/game/lapBoard";
 import { loadBestLap, saveBestLap } from "../src/game/storage";
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DRIVING, TRACK } from "../src/config";
-import { step } from "../src/simulation/step";
-import { buildTrack, isOnRoad } from "../src/simulation/track";
-import { FIRST_TRACK } from "../src/simulation/tracks/firstTrack";
-import { START_STATE, type CarInput, type CarState } from "../src/simulation/types";
+import { DRIVING, TRACK } from "@ghost-lap/simulation/config";
+import { step } from "@ghost-lap/simulation/step";
+import { buildTrack, isOnRoad } from "@ghost-lap/simulation/track";
+import { FIRST_TRACK } from "@ghost-lap/simulation/tracks/firstTrack";
+import { START_STATE, type CarInput, type CarState } from "@ghost-lap/simulation/types";
 
 const track = buildTrack(FIRST_TRACK);
 const ACCELERATE: CarInput = { accelerate: true, brake: false, left: false, right: false, handbrake: false };

@@ -1,6 +1,6 @@
-import { BOOST, STEPS_PER_SECOND } from "../config";
-import type { Gate, Track } from "./track";
-import type { Point } from "./types";
+import { BOOST, STEPS_PER_SECOND } from "./config.ts";
+import type { Gate, Track } from "./track.ts";
+import type { Point } from "./types.ts";
 
 /** A full boost, counted in steps like all time in the simulation. */
 export const BOOST_STEPS = Math.round(BOOST.time * STEPS_PER_SECOND);

@@ -1,5 +1,5 @@
+import type { Gate } from "@ghost-lap/simulation/track";
 import { CHECKPOINT, WORLD } from "../config";
-import type { Gate } from "../simulation/track";
 import { PALETTE } from "./palette";
 
 const OTHER_COLOUR = "rgba(247, 234, 208, 0.22)";

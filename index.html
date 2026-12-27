@@ -57,6 +57,50 @@
         <dd>Menu</dd>
       </dl>
     </main>
+    <aside id="leaderboard" aria-label="Leaderboard" hidden>
+      <h2>Leaderboard</h2>
+      <p class="about"></p>
+      <ol></ol>
+      <p class="message" role="status"></p>
+      <button type="button" class="retry" hidden>Try again</button>
+      <p class="rival" role="status"></p>
+      <button type="button" class="copy" hidden>Copy challenge link</button>
+      <div class="account">
+        <span></span>
+        <button type="button"></button>
+      </div>
+    </aside>
+    <dialog id="account" aria-labelledby="account-title">
+      <h2 id="account-title"></h2>
+      <div data-page="sign-in">
+        <p>Your times appear on the leaderboard, starting with the best laps already in this browser.</p>
+        <p>
+          The game stores your Google account number, a nickname you choose, and your best laps. It does not store your
+          name, email or picture.
+        </p>
+        <div class="google"></div>
+      </div>
+      <form data-page="nickname">
+        <label for="nickname">Everyone sees this name on the leaderboard.</label>
+        <input id="nickname" autocomplete="off" spellcheck="false" maxlength="16" />
+        <p>3 to 16 letters, numbers, _ or -</p>
+        <button class="main">Save nickname</button>
+      </form>
+      <div data-page="player">
+        <p>You drive as <strong class="player-name"></strong>.</p>
+        <button type="button" class="rename">Change nickname</button>
+        <button type="button" class="sign-out">Sign out</button>
+        <button type="button" class="delete">Delete account</button>
+      </div>
+      <div data-page="delete">
+        <p>This removes your nickname and all your laps from the leaderboard. It can't be undone.</p>
+        <p>The best laps in this browser stay.</p>
+        <button type="button" class="keep">Keep account</button>
+        <button type="button" class="delete-now">Delete account</button>
+      </div>
+      <p class="message" role="status"></p>
+      <button type="button" class="close">Close</button>
+    </dialog>
     <div id="phone-message">
       <h2>Best played on a computer</h2>
       <p>Ghost Lap is driven with a keyboard. Open this page on a computer to play.</p>

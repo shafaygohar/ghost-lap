@@ -1,4 +1,4 @@
-import type { CarState } from "../simulation/types";
+import type { CarState } from "@ghost-lap/simulation/types";
 
 /**
  * Finds a value part of the way between two others.

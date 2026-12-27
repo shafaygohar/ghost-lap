@@ -46,9 +46,23 @@ Then open http://localhost:5173.
 
 | Command | What it does |
 |---|---|
-| `npm test` | Runs the tests |
+| `npm run server` | Starts the server for online play (still being built, see below) |
+| `npm test` | Runs all tests |
 | `npm run check` | Checks the types |
 | `npm run build` | Checks the types and builds the game into `dist` |
+
+### The server
+
+The game works without it. To run it, you need [PostgreSQL](https://www.postgresql.org) 18:
+
+1. Create the user and the database, as PostgreSQL's administrator:
+   ```sql
+   CREATE ROLE ghost_lap LOGIN PASSWORD 'choose-a-password';
+   CREATE DATABASE ghost_lap OWNER ghost_lap;
+   ```
+2. Copy `server/.env.example` to `server/.env` and fill in that password. Git ignores this file.
+3. For signing in, create a web client ID in the Google Cloud console, with `http://localhost` and `http://localhost:5173` as JavaScript origins. Put it into `server/.env` and `.env.development`.
+4. Run `npm run server`. It creates the tables by itself.
 
 ## How it is built
 
@@ -56,8 +70,9 @@ TypeScript, canvas 2D and Vite, with no game engine and no physics library. All 
 
 | Folder | What is inside |
 |---|---|
-| `src/simulation` | Car physics, tracks and lap rules. One step is a pure function: old state and keys in, new state out |
-| `src/game` | Recording, ghosts and saved laps |
+| `packages/simulation` | Car physics, tracks and lap rules. One step is a pure function: old state and keys in, new state out. The game and the server both use it |
+| `server` | The server for online play |
+| `src/game` | Ghosts, lap times and saved laps |
 | `src/render` | Everything that is drawn |
 | `src/audio` | Engine, tyres, effects and music |
 | `src/menu`, `src/input` | Menu and keyboard |

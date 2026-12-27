@@ -1,5 +1,5 @@
-import { BOOST } from "../config";
-import type { Gate } from "../simulation/track";
+import { BOOST } from "@ghost-lap/simulation/config";
+import type { Gate } from "@ghost-lap/simulation/track";
 import { PALETTE } from "./palette";
 
 const ARROWS = 3;

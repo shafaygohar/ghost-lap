@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildTrack, isOnRoad } from "../src/simulation/track";
-import { CANYON_TRACK } from "../src/simulation/tracks/canyon";
-import { DOCKS_TRACK } from "../src/simulation/tracks/docks";
-import { FIRST_TRACK } from "../src/simulation/tracks/firstTrack";
-import { PINES_TRACK } from "../src/simulation/tracks/pines";
+import { buildTrack, isOnRoad } from "@ghost-lap/simulation/track";
+import { CANYON_TRACK } from "@ghost-lap/simulation/tracks/canyon";
+import { DOCKS_TRACK } from "@ghost-lap/simulation/tracks/docks";
+import { FIRST_TRACK } from "@ghost-lap/simulation/tracks/firstTrack";
+import { PINES_TRACK } from "@ghost-lap/simulation/tracks/pines";
 import { robotDrive } from "./testDriver";
 
 // Every track must follow the same rules. A new track only has to be added here.

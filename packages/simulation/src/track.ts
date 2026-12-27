@@ -1,6 +1,6 @@
-import { BOOST, DRIVING, TRACK } from "../config";
-import { cos, sin } from "./trig";
-import type { CarState, Point } from "./types";
+import { BOOST, DRIVING, TRACK } from "./config.ts";
+import { cos, sin } from "./trig.ts";
+import type { CarState, Point } from "./types.ts";
 
 /** A track as plain data. A new track only needs another one of these. */
 export interface TrackData {

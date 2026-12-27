@@ -9,6 +9,7 @@
     "noUnusedLocals": true,
     "noImplicitReturns": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
   "include": ["src", "tests"]

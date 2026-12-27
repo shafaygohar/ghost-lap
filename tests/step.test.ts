@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DRIVING, STEPS_PER_SECOND } from "../src/config";
-import { step } from "../src/simulation/step";
-import { START_STATE, type CarInput, type CarState } from "../src/simulation/types";
+import { DRIVING, STEPS_PER_SECOND } from "@ghost-lap/simulation/config";
+import { step } from "@ghost-lap/simulation/step";
+import { START_STATE, type CarInput, type CarState } from "@ghost-lap/simulation/types";
 
 const NO_KEYS: CarInput = {
   accelerate: false,
